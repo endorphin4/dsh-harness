@@ -40,6 +40,57 @@ public class MainActivity extends Activity {
     private volatile float anchorSize = 0f;
 
     private Splash splash;
+    /** 失败页里的鲸鱼路径（与 ic_fish.xml 同一份）。 */
+    private static final String WHALE = "M23.748 4.651c-.254-.124-.364.113-.512.233-.051.04-.094.09-.137.137-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.155-.708-.311-.955-.65-.172-.24-.219-.509-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.094.172.187.129.323-.082.28-.18.553-.266.833-.055.179-.137.218-.328.14a5.5 5.5 0 0 1-1.737-1.179c-.857-.828-1.631-1.743-2.597-2.46a12 12 0 0 0-.689-.47c-.985-.957.13-1.743.387-1.836.27-.098.094-.433-.778-.428-.872.003-1.67.295-2.687.685a3 3 0 0 1-.465.136 9.6 9.6 0 0 0-2.883-.101c-1.885.21-3.39 1.1-4.497 2.622C.082 8.776-.231 10.854.152 13.02c.403 2.284 1.568 4.175 3.36 5.653 1.857 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.132-.284 4.994-1.86.47.234.962.328 1.78.398.629.058 1.235-.031 1.705-.129.735-.155.684-.836.418-.961-2.155-1.004-1.682-.595-2.112-.926 1.095-1.295 2.768-3.598 3.284-6.733.05-.346.115-.834.108-1.114-.004-.171.035-.238.23-.257a4.2 4.2 0 0 0 1.545-.475c1.397-.763 1.96-2.016 2.093-3.517.02-.23-.004-.467-.247-.588M11.58 18.168c-2.088-1.642-3.101-2.183-3.52-2.16-.39.024-.32.472-.234.763.09.288.207.487.371.74.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.168-1.361-.801-2.5-1.86-3.301-3.306-.775-1.393-1.225-2.888-1.299-4.482-.02-.385.094-.522.477-.592a4.7 4.7 0 0 1 1.53-.038c2.131.311 3.946 1.264 5.467 2.774.868.86 1.525 1.887 2.202 2.89.72 1.066 1.494 2.082 2.48 2.915.348.291.626.513.892.677-.802.09-2.14.109-3.055-.615zm1.001-6.44a.306.306 0 0 1 .415-.287.3.3 0 0 1 .113.074.3.3 0 0 1 .086.214c0 .17-.136.307-.308.307a.303.303 0 0 1-.306-.307m3.11 1.596c-.2.081-.4.151-.591.16a1.25 1.25 0 0 1-.798-.254c-.274-.23-.47-.358-.551-.758a1.7 1.7 0 0 1 .015-.588c.07-.327-.007-.537-.238-.727-.188-.156-.426-.199-.689-.199a.6.6 0 0 1-.254-.078.253.253 0 0 1-.114-.358 1 1 0 0 1 .192-.21c.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.392.451.462.576.685.915.176.264.336.536.446.848.066.194-.02.353-.25.45";
+
+    /** 失败页样式：暗场 + 柔光 + 卡片，跟引擎界面同一套气质。 */
+    private static final String FAIL_CSS =
+        ".glow{position:fixed;inset:0;pointer-events:none;background:"
+        + "radial-gradient(62% 42% at 50% -8%,rgba(59,130,246,.17),transparent 70%),"
+        + "radial-gradient(55% 42% at 50% 108%,rgba(139,92,246,.10),transparent 70%)}"
+        + "*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;"
+        + "padding:22px;background:#0A0C10;color:#E9EBEE;font:15px/1.65 -apple-system,system-ui,'Segoe UI',Roboto,"
+        + "'PingFang SC','Noto Sans CJK SC',sans-serif;-webkit-font-smoothing:antialiased}"
+        + ".card{position:relative;max-width:430px;width:100%;background:#12151B;border:1px solid #242A33;"
+        + "border-radius:20px;padding:24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.55)}"
+        + ".brand{display:flex;align-items:center;gap:9px;color:#7C8593;font-size:10.5px;letter-spacing:.16em;font-weight:600}"
+        + ".brand svg{width:21px;height:21px;fill:#fff;opacity:.92;flex:none}"
+        + "h1{font-size:21px;line-height:1.35;margin:15px 0 8px;font-weight:650;letter-spacing:-.01em}"
+        + ".sub{color:#98A0AB;font-size:13.5px;margin:0 0 16px}"
+        + ".chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}"
+        + ".chip{font-size:11.5px;padding:4px 11px;border-radius:999px;border:1px solid #2A3039;color:#B9C0CA;background:#161A21}"
+        + ".chip b{color:#F1F3F5;font-weight:600}"
+        + ".chip.warn{color:#E9C46A;border-color:#4A3A18;background:#1E190F}"
+        + ".banner{border:1px solid #4A3A18;border-radius:12px;background:#1C1710;padding:12px 14px;margin:0 0 14px}"
+        + ".banner .bt{color:#F0CE7C;font-size:13px;font-weight:600;margin-bottom:3px}"
+        + ".banner .bs{color:#B9A87E;font-size:12.5px;line-height:1.65}"
+        + ".banner code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;background:#0F1115;"
+        + "border:1px solid #2A2F38;border-radius:5px;padding:1px 5px;color:#D8C79B}"
+        + ".box{border:1px solid #262C35;border-left:2px solid #F07167;border-radius:12px;background:#0E1116;padding:13px 15px}"
+        + ".label{font-size:10.5px;letter-spacing:.09em;color:#6E7681;margin-bottom:7px;font-weight:600}"
+        + ".err{font:12.5px/1.65 ui-monospace,Menlo,Consolas,monospace;color:#CBD2DB;white-space:pre-wrap;"
+        + "word-break:break-word;max-height:130px;overflow:auto}"
+        + "details{margin-top:10px}summary{cursor:pointer;color:#8B93A1;font-size:12.5px;list-style:none;display:flex;"
+        + "align-items:center;gap:6px}summary::-webkit-details-marker{display:none}"
+        + "summary:before{content:'';width:0;height:0;border-left:4px solid #5C6572;"
+        + "border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;transition:transform .15s ease}"
+        + "details[open] summary:before{transform:rotate(90deg)}"
+        + "pre{margin:8px 0 0;padding:10px 12px;border-radius:9px;background:#0A0D11;color:#8B93A1;border:1px solid #20252D;"
+        + "font:11px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;max-height:150px;overflow:auto}"
+        + ".meta{display:flex;align-items:center;gap:7px;color:#6E7681;font-size:11.5px;margin:11px 0 0}"
+        + ".meta b{color:#99A1AC;font-weight:500}"
+        + ".dot{flex:none;width:3px;height:3px;border-radius:50%;background:#39404A}"
+        + ".actions{margin-top:18px;display:flex;flex-direction:column;gap:10px}"
+        + "button{font-family:inherit;border:0;width:100%;border-radius:14px;font-size:15px;font-weight:600;"
+        + "height:48px;padding:0;-webkit-tap-highlight-color:transparent;transition:transform .06s}"
+        + "button:active{transform:scale(.985)}"
+        + ".primary{background:#EDEFF2;color:#0C0E12}"
+        + ".ghost{background:transparent;color:#D5D9DF;border:1px solid #2C323B;height:46px;font-weight:500;font-size:14px}"
+        + ".foot{color:#6E7681;font-size:12px;line-height:1.7;margin:16px 0 0}";
+
+    /** 安全模式横幅（浮在页面顶部，点一下可恢复上次配置）。 */
+    private android.view.View safeBar;
+
     private android.view.View reconnect;
     private android.widget.TextView reconnectMsg;
     private volatile boolean needReload;
@@ -515,61 +566,61 @@ public class MainActivity extends Activity {
                     if (ln.startsWith("broken=")) broken = ln.substring("broken=".length()).trim();
                 }
             }
-            String html = "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>"
-                    + "<body style='margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;"
-                    + "background:#0F1115;color:#E8EAED;font:15px/1.6 -apple-system,system-ui,'Segoe UI',Roboto,sans-serif'>"
-                    + "<div style='max-width:460px;width:100%;padding:28px;box-sizing:border-box'>"
-                    + "<div style='font-size:12px;letter-spacing:.14em;color:#6B7280'>DEEPSEEK HARNESS</div>"
-                    + "<h1 style='font-size:20px;margin:14px 0 8px;font-weight:600'>引擎启动失败</h1>"
-                    + "<p style='margin:0 0 18px;color:#9AA0A6;font-size:14px'>"
-                    + "应用需要本地引擎才能工作，本次未能启动。</p>"
-                    + (safe
-                        ? "<div style='border:1px solid #4A3A18;border-radius:12px;background:#1A1610;padding:12px 14px;"
-                          + "margin:0 0 14px;color:#E9C46A;font-size:13px;line-height:1.6'>"
-                          + "当前处于<b>安全模式</b>：已改用载荷里的最小配置启动。"
-                          + (broken.isEmpty() ? "" : "<br>旧配置保留为 <span style='font-family:ui-monospace,monospace'>"
-                             + Utils.esc(broken) + "</span>")
-                          + "</div>"
-                        : fails >= 2
-                        ? "<div style='border:1px solid #4A3A18;border-radius:12px;background:#1A1610;padding:12px 14px;"
-                          + "margin:0 0 14px;color:#E9C46A;font-size:13px;line-height:1.6'>"
-                          + "已连续失败 <b>" + fails + "</b> 次。若重试仍不行，可进入安全模式："
-                          + "旧配置会原样保留，先用最小配置把引擎拉起来。</div>"
-                        : "")
-                    + "<div style='border:1px solid #23272E;border-radius:12px;background:#16181D;padding:14px 16px;margin:0 0 16px'>"
-                    + "<div style='font-size:12px;color:#6B7280;margin-bottom:8px'>错误信息</div>"
-                    + "<div style='font:12.5px/1.6 ui-monospace,Menlo,monospace;color:#C9CED6;"
-                    + "white-space:pre-wrap;word-break:break-word'>" + Utils.esc(plain) + "</div>"
-                    + (log.length() > 0
-                        ? "<details style='margin:12px 0 0'><summary style='cursor:pointer;color:#8B93A1;font-size:12.5px'>技术详情</summary>"
-                          + "<pre style='margin:8px 0 0;padding:10px 12px;border-radius:8px;background:#0F1115;color:#8B93A1;"
-                          + "font:11px/16px ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;"
-                          + "max-height:160px;overflow:auto;border:1px solid #23272E'>"
-                          + Utils.esc(log.toString()) + "</pre></details>"
-                        : "")
-                    + "</div>"
-                    + (snap != null
-                        ? "<p style='margin:0 0 6px;color:#6B7280;font-size:12px'>崩溃快照："
-                          + Utils.esc(snap) + "（已同步到 Documents/dsh-backup/last-crash.log）</p>"
-                        : "")
-                    + (logName != null
-                        ? "<p style='margin:0 0 16px;color:#6B7280;font-size:12px'>诊断日志已保存：" + Utils.esc(logName) + "</p>"
-                        : "")
-                    + "<button onclick='DSHShell.retry()' style='width:100%;height:46px;border:0;border-radius:12px;"
-                    + "background:#E8EAED;color:#0F1115;font-size:15px;font-weight:600'>重试</button>"
-                    + (safe
-                        ? "<button onclick='DSHShell.restoreProfile()' style='width:100%;height:44px;margin-top:10px;"
-                          + "border:1px solid #2A2F37;border-radius:12px;background:transparent;color:#C9CED6;"
-                          + "font-size:14px'>恢复上次配置</button>"
-                        : fails >= 2
-                        ? "<button onclick='DSHShell.enterSafeMode()' style='width:100%;height:44px;margin-top:10px;"
-                          + "border:1px solid #2A2F37;border-radius:12px;background:transparent;color:#C9CED6;"
-                          + "font-size:14px'>进入安全模式</button>"
-                        : "")
-                    + "<p style='margin:14px 0 0;color:#6B7280;font-size:12.5px;line-height:1.6'>"
-                    + "若多次失败：完全退出应用后重新打开；仍无法解决可在系统设置中清除本应用数据（会删除对话记录）。</p>"
-                    + "</div></body>";
-            w.loadDataWithBaseURL("http://127.0.0.1/", html, "text/html", "utf-8", null);
+            StringBuilder chips = new StringBuilder();
+            chips.append("<span class=chip>失败 <b>").append(fails).append("</b> 次</span>");
+            if (safe) chips.append("<span class='chip warn'>安全模式</span>");
+            else if (fails >= 2) chips.append("<span class='chip warn'>建议进安全模式</span>");
+
+            String banner;
+            if (safe) {
+                banner = "<div class=banner><div class=bt>安全模式已启用</div>"
+                        + "<div class=bs>已改用载荷里的最小配置启动。你的对话、技能、配置都没动"
+                        + (broken.isEmpty() ? "。" : "，旧配置保留为 <code>" + Utils.esc(broken) + "</code>。")
+                        + "</div></div>";
+            } else if (fails >= 2) {
+                banner = "<div class=banner><div class=bt>已连续失败 " + fails + " 次</div>"
+                        + "<div class=bs>再不行就进安全模式：旧配置原样保留，先用最小配置把引擎拉起来。</div></div>";
+            } else {
+                banner = "";
+            }
+
+            StringBuilder details = new StringBuilder();
+            if (log.length() > 0) {
+                details.append("<details><summary>技术详情</summary><pre>")
+                        .append(Utils.esc(log.toString())).append("</pre></details>");
+            }
+
+            StringBuilder meta = new StringBuilder();
+            if (snap != null) {
+                meta.append("<div class=meta><span class=dot></span>崩溃快照 ")
+                        .append("<b>").append(Utils.esc(snap)).append("</b>（已同步到 Documents/dsh-backup/last-crash.log）</div>");
+            }
+            if (logName != null) {
+                meta.append("<div class=meta><span class=dot></span>诊断日志 <b>")
+                        .append(Utils.esc(logName)).append("</b></div>");
+            }
+
+            StringBuilder btn = new StringBuilder();
+            btn.append("<button class=primary onclick='DSHShell.retry()'>重试</button>");
+            if (safe) btn.append("<button class=ghost onclick='DSHShell.restoreProfile()'>恢复上次配置</button>");
+            else if (fails >= 2) btn.append("<button class=ghost onclick='DSHShell.enterSafeMode()'>进入安全模式</button>");
+
+            String diff = Utils.esc(plain.isEmpty() ? "（没有拿到错误文本，看下面的技术详情）" : plain);
+
+            String html = "<!doctype html><html><head><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'>"
+                    + "<meta name=color-scheme content=dark><style>" + FAIL_CSS + "</style></head><body>"
+                    + "<div class=glow></div>"
+                    + "<div class=card>"
+                    + "<div class=brand><svg viewBox='0 0 24 24'><path d='" + WHALE + "'/></svg><span>DEEPSEEK HARNESS</span></div>"
+                    + "<h1>引擎没能启动</h1>"
+                    + "<p class=sub>本地引擎这次没起来。重试通常就能好；一直失败就进安全模式 —— 只换配置，不动你的对话和技能。</p>"
+                    + "<div class=chips>" + chips + "</div>"
+                    + banner
+                    + "<div class=box><div class=label>错误信息</div><div class=err>" + diff + "</div>" + details + "</div>"
+                    + meta
+                    + "<div class=actions>" + btn + "</div>"
+                    + "<p class=foot>多次失败可完全退出应用重开；仍不行就在系统设置里清除应用数据（会删除对话记录，清之前先留好 Documents/dsh-backup 里的备份）。</p>"
+                    + "</div></body></html>";
         });
     }
 
@@ -577,71 +628,234 @@ public class MainActivity extends Activity {
      * 页面自检：正常情况下 1 秒内 WebView 就有正文；如果 15 秒后正文几乎为空，
      * 说明客户端脚本没起来（表现就是一块黑底 + 一只鲸鱼）。这里最多重载 3 次。
      */
-    /** 引擎重启/重连期间的遮罩：深色渐变 + 毛玻璃卡片 + 转圈，别让用户盯着白屏。 */
+    /** 引擎重启/重连期间的遮罩：暗场 + 柔光 + 卡片 + 呼吸的鱼 + 流光条。 */
     private void showReconnect(String msg) {
         if (reconnect == null) {
-            android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+            FrameLayout root = new FrameLayout(this);
             root.setBackground(new android.graphics.drawable.GradientDrawable(
                     android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                    new int[]{0xFF0D0F12, 0xFF14171C}));
+                    new int[]{0xFF0A0C10, 0xFF151A22}));
+
+            // 卡片背后的柔光，避免整屏死黑
+            android.view.View halo = new android.view.View(this);
+            android.graphics.drawable.GradientDrawable hg = new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                    new int[]{0x263B82F6, 0x00000000});
+            hg.setGradientType(android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT);
+            hg.setGradientRadius(px(220));
+            hg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            halo.setBackground(hg);
+            root.addView(halo, new FrameLayout.LayoutParams(px(440), px(440), Gravity.CENTER));
 
             android.widget.LinearLayout card = new android.widget.LinearLayout(this);
             card.setOrientation(android.widget.LinearLayout.VERTICAL);
-            card.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+            card.setGravity(Gravity.CENTER_HORIZONTAL);
             android.graphics.drawable.GradientDrawable cb = new android.graphics.drawable.GradientDrawable();
-            cb.setColor(0xFF191C22);
-            cb.setCornerRadius(dp(22));
-            cb.setStroke(Math.round(dp(1)), 0x1FFFFFFF);
+            cb.setColor(0xFF14171D);
+            cb.setCornerRadius(px(24));
+            cb.setStroke(px(1), 0x1AFFFFFF);
             card.setBackground(cb);
-            int pad = Math.round(dp(28));
-            card.setPadding(pad, pad, pad, pad);
+            card.setPadding(px(30), px(30), px(30), px(26));
+            card.setElevation(px(18));
 
             android.widget.ImageView icon = new android.widget.ImageView(this);
             icon.setImageResource(R.drawable.ic_fish);
-            card.addView(icon, new android.widget.LinearLayout.LayoutParams(
-                    Math.round(dp(56)), Math.round(dp(56))));
+            card.addView(icon, new android.widget.LinearLayout.LayoutParams(px(56), px(56)));
+            // 鱼的呼吸感
+            android.animation.ObjectAnimator breathe = android.animation.ObjectAnimator.ofFloat(icon, "alpha", 1f, 0.45f);
+            breathe.setDuration(1500);
+            breathe.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            breathe.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+            breathe.start();
 
             android.widget.TextView title = new android.widget.TextView(this);
             title.setText("正在重启引擎");
-            title.setTextColor(0xFFECEEF1);
-            title.setTextSize(16f);
+            title.setTextColor(0xFFF0F2F5);
+            title.setTextSize(17f);
+            title.setLetterSpacing(0.01f);
             title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-            android.widget.LinearLayout.LayoutParams tp =
-                    new android.widget.LinearLayout.LayoutParams(-2, -2);
-            tp.topMargin = Math.round(dp(16));
+            android.widget.LinearLayout.LayoutParams tp = new android.widget.LinearLayout.LayoutParams(-2, -2);
+            tp.topMargin = px(18);
             card.addView(title, tp);
 
-            android.widget.ProgressBar bar =
-                    new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleSmall);
-            bar.setIndeterminate(true);
-            bar.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(0xFF3B82F6));
-            android.widget.LinearLayout.LayoutParams bp =
-                    new android.widget.LinearLayout.LayoutParams(Math.round(dp(22)), Math.round(dp(22)));
-            bp.topMargin = Math.round(dp(18));
-            card.addView(bar, bp);
-
             reconnectMsg = new android.widget.TextView(this);
-            reconnectMsg.setTextColor(0xFF8B929C);
-            reconnectMsg.setTextSize(12.5f);
-            reconnectMsg.setGravity(android.view.Gravity.CENTER);
-            reconnectMsg.setMaxWidth(Math.round(dp(250)));
-            android.widget.LinearLayout.LayoutParams mp =
-                    new android.widget.LinearLayout.LayoutParams(-2, -2);
-            mp.topMargin = Math.round(dp(12));
+            reconnectMsg.setTextColor(0xFF98A0AB);
+            reconnectMsg.setTextSize(13f);
+            reconnectMsg.setGravity(Gravity.CENTER);
+            reconnectMsg.setMaxWidth(px(250));
+            reconnectMsg.setLineSpacing(px(3), 1f);
+            android.widget.LinearLayout.LayoutParams mp = new android.widget.LinearLayout.LayoutParams(-2, -2);
+            mp.topMargin = px(10);
             card.addView(reconnectMsg, mp);
 
-            android.widget.FrameLayout.LayoutParams cp =
-                    new android.widget.FrameLayout.LayoutParams(-2, -2);
-            cp.gravity = android.view.Gravity.CENTER;
+            ShimmerBar bar = new ShimmerBar(this);
+            bar.setStrokeWidth(px(3));
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(px(128), px(3));
+            lp.topMargin = px(22);
+            card.addView(bar, lp);
+
+            android.widget.TextView hint = new android.widget.TextView(this);
+            hint.setText("无需操作 · 好了会自动回来");
+            hint.setTextColor(0xFF666E7A);
+            hint.setTextSize(11.5f);
+            hint.setLetterSpacing(0.03f);
+            android.widget.LinearLayout.LayoutParams hp = new android.widget.LinearLayout.LayoutParams(-2, -2);
+            hp.topMargin = px(18);
+            card.addView(hint, hp);
+
+            FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(-2, -2);
+            cp.gravity = Gravity.CENTER;
             root.addView(card, cp);
             root.setOnClickListener(v -> { /* 吃掉点击 */ });
+
             ((android.view.ViewGroup) web.getParent()).addView(root,
                     new android.widget.FrameLayout.LayoutParams(-1, -1));
+            root.setAlpha(0f);
+            root.animate().alpha(1f).setDuration(220).start();
             reconnect = root;
         }
         if (reconnectMsg != null) reconnectMsg.setText(msg);
         reconnect.setVisibility(android.view.View.VISIBLE);
         reconnect.bringToFront();
+    }
+
+    /** 一条会来回流动的高光，比转圈更安静。 */
+    private static class ShimmerBar extends android.view.View {
+        private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.RectF rect = new android.graphics.RectF();
+        private int stroke = 3;
+        private float t;
+        private final android.animation.ValueAnimator anim;
+
+        ShimmerBar(android.content.Context c) {
+            super(c);
+            paint.setStyle(android.graphics.Paint.Style.FILL);
+            anim = android.animation.ValueAnimator.ofFloat(0f, 1f);
+            anim.setDuration(1600);
+            anim.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            anim.setInterpolator(new android.view.animation.LinearInterpolator());
+            anim.addUpdateListener(a -> { t = (float) a.getAnimatedValue(); invalidate(); });
+        }
+
+        void setStrokeWidth(int w) { stroke = Math.max(2, w); }
+
+        @Override protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            if (!anim.isStarted()) anim.start();
+        }
+
+        @Override protected void onDetachedFromWindow() {
+            anim.cancel();
+            super.onDetachedFromWindow();
+        }
+
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            int w = getWidth(), h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            float r = h / 2f;
+            rect.set(0, 0, w, h);
+            paint.setColor(0xFF232A34);
+            c.drawRoundRect(rect, r, r, paint);
+
+            float band = w * 0.42f;
+            float x = (w + band) * t - band;
+            float l = Math.max(0, x), rr = Math.min(w, x + band);
+            if (rr - l < 2) return;
+            paint.setShader(new android.graphics.LinearGradient(l, 0, rr, 0,
+                    new int[]{0x003B82F6, 0xFF3B82F6, 0x003B82F6},
+                    new float[]{0f, 0.5f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+            rect.set(l, 0, rr, h);
+            c.drawRoundRect(rect, r, r, paint);
+            paint.setShader(null);
+        }
+    }
+
+    /** 安全模式下在页面顶部浮一条横幅：随时能看见自己在安全模式，也随时能退出去。 */
+    private void refreshSafeBar() {
+        // 失败页也走 onPageFinished，但那会儿引擎是挂的 —— 用 URL 里有没有端口区分，
+        // 顺便避免在主线程上探活。
+        WebView w = web;
+        boolean onAppPage = false;
+        if (w != null && w.getParent() instanceof ViewGroup) {
+            String u = w.getUrl();
+            onAppPage = u != null && u.contains("127.0.0.1:");
+        }
+        boolean safe = SafeMode.inSafeMode(this) && onAppPage;
+        if (!safe) {
+            if (safeBar != null) safeBar.setVisibility(android.view.View.GONE);
+            return;
+        }
+        if (safeBar == null) {
+            android.widget.LinearLayout bar = new android.widget.LinearLayout(this);
+            bar.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            bar.setGravity(Gravity.CENTER_VERTICAL);
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setColor(0xF21C1810);
+            bg.setCornerRadius(px(14));
+            bg.setStroke(px(1), 0x4DA97A16);
+            bar.setBackground(bg);
+            bar.setPadding(px(14), px(9), px(8), px(9));
+
+            TextView t = new TextView(this);
+            t.setText("安全模式 · 已用最小配置启动");
+            t.setTextColor(0xFFE9C46A);
+            t.setTextSize(12f);
+            t.setSingleLine(true);
+            bar.addView(t, new android.widget.LinearLayout.LayoutParams(0, -2, 1f));
+
+            TextView go = new TextView(this);
+            go.setText("恢复配置");
+            go.setTextColor(0xFFF3D38B);
+            go.setTextSize(12f);
+            go.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            go.setPadding(px(10), 0, px(6), 0);
+            go.setOnClickListener(v -> confirmRestore());
+            bar.addView(go);
+
+            TextView x = new TextView(this);
+            x.setText("✕");
+            x.setTextColor(0xFF7E7563);
+            x.setTextSize(12f);
+            x.setPadding(px(10), 0, px(4), 0);
+            x.setOnClickListener(v -> bar.setVisibility(android.view.View.GONE));
+            bar.addView(x);
+
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
+            lp.topMargin = px(8);
+            lp.leftMargin = px(10);
+            lp.rightMargin = px(10);
+            ((ViewGroup) w.getParent()).addView(bar, lp);
+            safeBar = bar;
+        }
+        safeBar.setVisibility(android.view.View.VISIBLE);
+        safeBar.bringToFront();
+    }
+
+    /** 从安全模式退回去：确认一次，重点是把"旧配置可能也是坏的"说清楚。 */
+    private void confirmRestore() {
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("恢复上次配置？")
+                .setMessage("会把当前最小配置换成上次保留的那份，然后重启引擎。"
+                        + "如果旧配置本身就有问题，还能再次进入安全模式。")
+                .setNegativeButton("取消", null)
+                .setPositiveButton("恢复", (d, w) -> {
+                    if (safeBar != null) safeBar.setVisibility(android.view.View.GONE);
+                    toast("正在恢复配置并重启引擎…");
+                    new Thread(() -> {
+                        try {
+                            if (Engine.isUp()) Engine.stop();
+                            Thread.sleep(900);
+                            String back = SafeMode.restore(MainActivity.this);
+                            Life.note(MainActivity.this, back != null
+                                    ? "安全模式：用户手动恢复上次配置 → " + back
+                                    : "安全模式：没有可恢复的旧配置");
+                        } catch (Throwable e) {
+                            Life.note(MainActivity.this, "安全模式：恢复失败 " + e);
+                        }
+                        ui.post(this::boot);
+                    }, "safe-restore").start();
+                })
+                .show();
     }
 
     private void hideReconnect() {
@@ -676,7 +890,7 @@ public class MainActivity extends Activity {
             ui.post(() -> {
                 if (!up) {
                     needReload = true;
-                    showReconnect("引擎正在重启，稍等…\n（好了会自动回来，不用管它）");
+                    showReconnect("正在重新连接本地引擎…");
                 } else if (needReload) {
                     needReload = false;
                     recoverReload();
@@ -932,6 +1146,7 @@ public class MainActivity extends Activity {
                 }
                 hideSplash(520);
                 hideReconnect();
+                refreshSafeBar();
                 injectProbe(v, url);
                 v.postDelayed(() -> selfReport("boot"), 8000);
                 final String ev = engineVersion();
@@ -2685,6 +2900,10 @@ public class MainActivity extends Activity {
 
     private float dp(float v) {
         return v * getResources().getDisplayMetrics().density;
+    }
+
+    private int px(float v) {
+        return Math.round(dp(v));
     }
 
     /** 运行时权限结果：把媒体权限的结论回传给页面。 */
