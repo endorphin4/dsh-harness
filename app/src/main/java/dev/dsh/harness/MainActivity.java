@@ -357,6 +357,7 @@ public class MainActivity extends Activity {
         // 先恢复 profile（它可能整个目录消失），再清理游离插件：顺序反了 scrub 会读不到
         // 顶层 @deepseek-ai/dsh 之外的版本，且恢复动作会把残渣重新带回来。
         Life.note(this, Rootfs.ensureProfile(this));
+        Life.note(this, PluginPatch.apply(this));
         Life.note(this, Rootfs.scrubForeignPlugins(root, Rootfs.assetText(this, "engine-version.txt")));
         restartEngineIfUpgraded();
         Life.note(this, Profile.disableBrokenClient(this));
