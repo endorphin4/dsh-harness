@@ -255,6 +255,15 @@ public class MainActivity extends Activity {
         Life.note(this, Rootfs.ensureDpkgWrapper(this));
         Life.note(this, Rootfs.ensureDpkgLists(this));
         final File root = Rootfs.dir(this);
+        // 安全模式：连续失败到阈值就自动降级一次（旧 profile 原样保留，用载荷重建一份干净的）。
+        // 必须在 ensureProfile 之前 —— 它会把"坏的" web 当成"缺的"直接重建，用户就失去回滚点了。
+        final int bootFails = SafeMode.failures(this);
+        if (bootFails >= 3 && !SafeMode.inSafeMode(this)) {
+            Life.note(this, "连续启动失败 " + bootFails + " 次，自动进入安全模式");
+            Life.note(this, SafeMode.enter(this, "连续 " + bootFails + " 次启动失败"));
+        } else if (SafeMode.inSafeMode(this)) {
+            Life.note(this, "当前处于安全模式：" + SafeMode.markerText(this));
+        }
         // 2026-11-19 外部审查发现的四个「没人管」项：dsh 入口/ dpkg 数据库 / updates 旧包 / 怪名条目
         Life.note(this, Rootfs.ensureDshCli(root));
         Life.note(this, Rootfs.ensureDpkgDb(this, root));
@@ -303,6 +312,7 @@ public class MainActivity extends Activity {
                 fail(root, "引擎起来了但页面没响应（HTTP 不通）");
                 return;
             }
+            SafeMode.success(this);   // 这次起来了：连续失败计数清零
             uploadEngineProbe(root);
             logBundlePresence();
             if (!wasUp) epLine("引擎已启动 · 版本 " + (engineVersion() == null ? "未知" : engineVersion()));
@@ -422,8 +432,12 @@ public class MainActivity extends Activity {
 
     /** 失败收口：把引擎 stdout 尾巴 + DSH 自己写的 startup-*.log 回传到本机下载服务。 */
     private void fail(File root, String why) {
+        final int fails = SafeMode.failure(this, why);
+        final String snap = snapshotEngineLog(root);
         final StringBuilder sb = new StringBuilder(4096);
         sb.append("why: ").append(why).append('\n');
+        sb.append("failures: ").append(fails).append('\n');
+        sb.append("safeMode: ").append(SafeMode.inSafeMode(this)).append('\n');
         sb.append("snapshot: ").append(Build.VERSION_SNAPSHOT).append('\n');
         java.util.List<String> tail = Engine.tail();
         sb.append("\n=== engine stdout (last ").append(tail.size()).append(") ===\n");
@@ -433,17 +447,60 @@ public class MainActivity extends Activity {
                 java.util.Locale.US).format(new java.util.Date()) + ".log";
         boolean ok = Diag.upload(name, sb.toString());
         note(why + "\n启动日志" + (ok ? "已回传：logs/" + name : "回传失败（下载服务没开？）")
+                + (snap != null ? "\n崩溃快照：" + snap : "")
                 + "\n最后输出：\n" + String.join("\n", tail));
         hideSplash(0);
-        showFailurePage(why, ok ? name : null, tail);
+        showFailurePage(why, ok ? name : null, tail, fails,
+                SafeMode.inSafeMode(this), snap, SafeMode.markerText(this));
         startHeal();
+    }
+
+    /** 崩溃快照只留最近 10 份，别的删掉（每份 1~2 MB，攒着会很难看）。 */
+    private void pruneCrashLogs() {
+        try {
+            File[] fs = getFilesDir().listFiles((d, n) -> n.startsWith("crash-") && n.endsWith(".log"));
+            if (fs == null || fs.length <= 10) return;
+            java.util.Arrays.sort(fs, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
+            for (int i = 10; i < fs.length; i++) fs[i].delete();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * 失败当场把 engine.log 拷一份 —— 引擎下次启动会把它截断，晚一步就没了。
+     * 同时同步一份到共享存储，App 根本打不开时也能拿到。
+     */
+    private String snapshotEngineLog(File root) {
+        try {
+            File src = new File(root, "engine.log");
+            if (!src.isFile() || src.length() == 0) return null;
+            String ts = new java.text.SimpleDateFormat("MMdd-HHmmss", java.util.Locale.US).format(new java.util.Date());
+            File dst = new File(getFilesDir(), "crash-" + ts + ".log");
+            java.nio.file.Files.copy(src.toPath(), dst.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            File share = new File("/storage/emulated/0/Documents/dsh-backup");
+            if (share.isDirectory()) {
+                try {
+                    java.nio.file.Files.copy(dst.toPath(), new File(share, "last-crash.log").toPath(),
+                            java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                } catch (Throwable ignored) {
+                }
+            }
+            pruneCrashLogs();
+            Life.note(this, "崩溃快照已保存 " + dst.getName() + "（" + dst.length() + " B）");
+            return dst.getName();
+        } catch (Throwable e) {
+            Life.note(this, "崩溃快照失败：" + e);
+            return null;
+        }
     }
 
     /**
      * 引擎没起来时，WebView 里显示一张能重试的错误页。
      * 以前这里什么都不画，用户看到的就是一块白屏或黑屏闪一下 —— 分不清是"卡住"还是"坏了"。
      */
-    private void showFailurePage(final String why, final String logName, final java.util.List<String> tail) {
+    private void showFailurePage(final String why, final String logName, final java.util.List<String> tail,
+                                 final int fails, final boolean safe, final String snap, final String marker) {
         ui.post(() -> {
             final WebView w = web;
             if (w == null) return;
@@ -452,6 +509,12 @@ public class MainActivity extends Activity {
             int from = Math.max(0, tail.size() - 8);
             for (int i = from; i < tail.size(); i++) log.append(tail.get(i)).append('\n');
             final String plain = detail.replaceFirst("^启动失败：", "");
+            String broken = "";
+            if (marker != null) {
+                for (String ln : marker.split("\n")) {
+                    if (ln.startsWith("broken=")) broken = ln.substring("broken=".length()).trim();
+                }
+            }
             String html = "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>"
                     + "<body style='margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;"
                     + "background:#0F1115;color:#E8EAED;font:15px/1.6 -apple-system,system-ui,'Segoe UI',Roboto,sans-serif'>"
@@ -459,7 +522,20 @@ public class MainActivity extends Activity {
                     + "<div style='font-size:12px;letter-spacing:.14em;color:#6B7280'>DEEPSEEK HARNESS</div>"
                     + "<h1 style='font-size:20px;margin:14px 0 8px;font-weight:600'>引擎启动失败</h1>"
                     + "<p style='margin:0 0 18px;color:#9AA0A6;font-size:14px'>"
-                    + "应用需要本地引擎才能工作，本次未能启动。请点击下方“重试”。</p>"
+                    + "应用需要本地引擎才能工作，本次未能启动。</p>"
+                    + (safe
+                        ? "<div style='border:1px solid #4A3A18;border-radius:12px;background:#1A1610;padding:12px 14px;"
+                          + "margin:0 0 14px;color:#E9C46A;font-size:13px;line-height:1.6'>"
+                          + "当前处于<b>安全模式</b>：已改用载荷里的最小配置启动。"
+                          + (broken.isEmpty() ? "" : "<br>旧配置保留为 <span style='font-family:ui-monospace,monospace'>"
+                             + Utils.esc(broken) + "</span>")
+                          + "</div>"
+                        : fails >= 2
+                        ? "<div style='border:1px solid #4A3A18;border-radius:12px;background:#1A1610;padding:12px 14px;"
+                          + "margin:0 0 14px;color:#E9C46A;font-size:13px;line-height:1.6'>"
+                          + "已连续失败 <b>" + fails + "</b> 次。若重试仍不行，可进入安全模式："
+                          + "旧配置会原样保留，先用最小配置把引擎拉起来。</div>"
+                        : "")
                     + "<div style='border:1px solid #23272E;border-radius:12px;background:#16181D;padding:14px 16px;margin:0 0 16px'>"
                     + "<div style='font-size:12px;color:#6B7280;margin-bottom:8px'>错误信息</div>"
                     + "<div style='font:12.5px/1.6 ui-monospace,Menlo,monospace;color:#C9CED6;"
@@ -472,11 +548,24 @@ public class MainActivity extends Activity {
                           + Utils.esc(log.toString()) + "</pre></details>"
                         : "")
                     + "</div>"
+                    + (snap != null
+                        ? "<p style='margin:0 0 6px;color:#6B7280;font-size:12px'>崩溃快照："
+                          + Utils.esc(snap) + "（已同步到 Documents/dsh-backup/last-crash.log）</p>"
+                        : "")
                     + (logName != null
                         ? "<p style='margin:0 0 16px;color:#6B7280;font-size:12px'>诊断日志已保存：" + Utils.esc(logName) + "</p>"
                         : "")
                     + "<button onclick='DSHShell.retry()' style='width:100%;height:46px;border:0;border-radius:12px;"
                     + "background:#E8EAED;color:#0F1115;font-size:15px;font-weight:600'>重试</button>"
+                    + (safe
+                        ? "<button onclick='DSHShell.restoreProfile()' style='width:100%;height:44px;margin-top:10px;"
+                          + "border:1px solid #2A2F37;border-radius:12px;background:transparent;color:#C9CED6;"
+                          + "font-size:14px'>恢复上次配置</button>"
+                        : fails >= 2
+                        ? "<button onclick='DSHShell.enterSafeMode()' style='width:100%;height:44px;margin-top:10px;"
+                          + "border:1px solid #2A2F37;border-radius:12px;background:transparent;color:#C9CED6;"
+                          + "font-size:14px'>进入安全模式</button>"
+                        : "")
                     + "<p style='margin:14px 0 0;color:#6B7280;font-size:12.5px;line-height:1.6'>"
                     + "若多次失败：完全退出应用后重新打开；仍无法解决可在系统设置中清除本应用数据（会删除对话记录）。</p>"
                     + "</div></body>";
@@ -719,6 +808,7 @@ public class MainActivity extends Activity {
                         if (w != null) {
                             String u = "http://127.0.0.1:" + Engine.port() + "/" + (t != null ? "?token=" + t : "");
                             Life.note(this, "引擎已恢复，自动回到界面");
+                            SafeMode.success(this);   // 活过来了，失败计数清零
                             note("好了，正在回到界面…");
                             healing = false;
                             w.loadUrl(u);
@@ -759,6 +849,41 @@ public class MainActivity extends Activity {
                 loaded = false;
                 note("正在重新启动引擎…");
                 new Thread(MainActivity.this::boot, "boot-retry").start();
+            });
+        }
+
+        /** 错误页「进入安全模式」：旧配置保留，用载荷重建最小配置后重试。 */
+        @android.webkit.JavascriptInterface
+        public void enterSafeMode() {
+            Life.note(MainActivity.this, "错误页请求进入安全模式");
+            ui.post(() -> {
+                loaded = false;
+                note("正在进入安全模式…");
+                new Thread(() -> {
+                    // 先让引擎退干净，否则它可能还在往旧 profile 里写，和重建撞在一起
+                    Engine.stop();
+                    try { Thread.sleep(1200); } catch (InterruptedException ignored) { }
+                    String r = SafeMode.enter(MainActivity.this, "用户在错误页手动进入");
+                    note(r);
+                    boot();
+                }, "safe-mode").start();
+            });
+        }
+
+        /** 错误页「恢复上次配置」：把 web.broken-* 认回来再试。 */
+        @android.webkit.JavascriptInterface
+        public void restoreProfile() {
+            Life.note(MainActivity.this, "错误页请求恢复上次配置");
+            ui.post(() -> {
+                loaded = false;
+                note("正在恢复上次配置…");
+                new Thread(() -> {
+                    Engine.stop();
+                    try { Thread.sleep(1200); } catch (InterruptedException ignored) { }
+                    String r = SafeMode.restore(MainActivity.this);
+                    note(r);
+                    boot();
+                }, "restore-profile").start();
             });
         }
     }

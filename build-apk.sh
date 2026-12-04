@@ -41,12 +41,20 @@ mkdir -p "$BUILD/gen" "$BUILD/classes" "$BUILD/dex" "$OUT" "$APP/assets/engine"
 say "0/6 准备 assets"
 # M2 起不再打包假引擎（heartbeat 只留在 M1 的 git 历史/engine/ 目录里当证据）。
 # 载荷改为：首启从 $ROOTFS_URL 下载 tar.gz，由 Rootfs.java 解包。
+# 注意：assets 里有 git 跟踪的 dpkg 种子/清单（1.0.12 之前它们由 ../.dpkg-lists 生成，
+# 那份源目录已在 2026-11-30 的存储清理里删掉）。所以先留一份再清，不然打出来的包装不了这些种子。
+ASSETS_KEEP="$BUILD/assets-keep"
+rm -rf "$ASSETS_KEEP"; mkdir -p "$ASSETS_KEEP"
+cp -a "$APP/assets/dpkg-lists" "$ASSETS_KEEP/" 2>/dev/null || true
+cp -f "$APP/assets/dpkg-status.txt" "$APP/assets/dpkg-available.txt" "$APP/assets/payload-bin.txt" "$ASSETS_KEEP/" 2>/dev/null || true
 rm -rf "$APP/assets"; mkdir -p "$APP/assets"
+cp -a "$ASSETS_KEEP/dpkg-lists" "$APP/assets/" 2>/dev/null || true
+cp -f "$ASSETS_KEEP/dpkg-status.txt" "$ASSETS_KEEP/dpkg-available.txt" "$ASSETS_KEEP/payload-bin.txt" "$APP/assets/" 2>/dev/null || true
 # dpkg 包装器作为资产，App 启动时自愈写入 usr/bin/dpkg（免去重打 254 MB 载荷）
 cp -f "$PROJ/payload/overrides/usr/bin/dpkg" "$APP/assets/dpkg-wrapper.sh"
 # dpkg 文件清单（75 个基础包），随 APK 下发，启动时自愈补进 info/*.list
 LISTSRC="$PROJ/../.dpkg-lists/lists"
-rm -rf "$APP/assets/dpkg-lists"; mkdir -p "$APP/assets/dpkg-lists"
+mkdir -p "$APP/assets/dpkg-lists"
 if [ -d "$LISTSRC" ]; then cp -f "$LISTSRC"/*.list "$APP/assets/dpkg-lists/" 2>/dev/null || true; fi
 echo "  dpkg-lists: $(ls "$APP/assets/dpkg-lists" 2>/dev/null | wc -l) 份"
 # dpkg 数据库种子：status/available 丢了就整台机器的 pkg/apt 都用不了（1.3.71 自愈用）
