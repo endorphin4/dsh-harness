@@ -280,6 +280,19 @@ final class Rootfs {
         }
     }
 
+    /** 读 APK assets 里的整段文本（启动页这种十几 KB 的 HTML 用这个；assetText 有 4KB 上限）。 */
+    static String assetTextLarge(final android.content.Context ctx, final String name) {
+        try (InputStream in = ctx.getAssets().open(name)) {
+            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) > 0 && bos.size() < 262144) bos.write(buf, 0, n);
+            return bos.toString("UTF-8");
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
     private static String readVersion(final File pkgJson) {
         try {
             final String t = new String(java.nio.file.Files.readAllBytes(pkgJson.toPath()), "UTF-8");

@@ -38,7 +38,7 @@
 
             <FrameLayout
                 android:id="@+id/badge"
-                android:layout_width="96dp"
+                android:layout_width="88dp"
                 android:layout_height="88dp"
                 android:layout_gravity="center">
 
@@ -59,7 +59,7 @@
             android:layout_marginTop="4dp"
             android:letterSpacing="0.01"
             android:text="DeepSeek Harness"
-            android:textColor="#ECEEF1"
+            android:textColor="#FF14171C"
             android:textSize="21sp"
             android:textStyle="bold" />
 
@@ -73,7 +73,7 @@
             android:paddingLeft="24dp"
             android:paddingRight="24dp"
             android:text="正在启动…"
-            android:textColor="#8B929C"
+            android:textColor="#FF6B7280"
             android:textSize="13sp" />
 
         <LinearLayout

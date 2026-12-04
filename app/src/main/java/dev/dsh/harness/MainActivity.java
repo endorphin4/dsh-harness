@@ -40,53 +40,57 @@ public class MainActivity extends Activity {
     private volatile float anchorSize = 0f;
 
     private Splash splash;
+    private BootScreen boot;
+    private boolean pageReadyHint;
+    private boolean bootAnimDone;
     /** 失败页里的鲸鱼路径（与 ic_fish.xml 同一份）。 */
     private static final String WHALE = "M23.748 4.651c-.254-.124-.364.113-.512.233-.051.04-.094.09-.137.137-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.155-.708-.311-.955-.65-.172-.24-.219-.509-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.094.172.187.129.323-.082.28-.18.553-.266.833-.055.179-.137.218-.328.14a5.5 5.5 0 0 1-1.737-1.179c-.857-.828-1.631-1.743-2.597-2.46a12 12 0 0 0-.689-.47c-.985-.957.13-1.743.387-1.836.27-.098.094-.433-.778-.428-.872.003-1.67.295-2.687.685a3 3 0 0 1-.465.136 9.6 9.6 0 0 0-2.883-.101c-1.885.21-3.39 1.1-4.497 2.622C.082 8.776-.231 10.854.152 13.02c.403 2.284 1.568 4.175 3.36 5.653 1.857 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.132-.284 4.994-1.86.47.234.962.328 1.78.398.629.058 1.235-.031 1.705-.129.735-.155.684-.836.418-.961-2.155-1.004-1.682-.595-2.112-.926 1.095-1.295 2.768-3.598 3.284-6.733.05-.346.115-.834.108-1.114-.004-.171.035-.238.23-.257a4.2 4.2 0 0 0 1.545-.475c1.397-.763 1.96-2.016 2.093-3.517.02-.23-.004-.467-.247-.588M11.58 18.168c-2.088-1.642-3.101-2.183-3.52-2.16-.39.024-.32.472-.234.763.09.288.207.487.371.74.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.168-1.361-.801-2.5-1.86-3.301-3.306-.775-1.393-1.225-2.888-1.299-4.482-.02-.385.094-.522.477-.592a4.7 4.7 0 0 1 1.53-.038c2.131.311 3.946 1.264 5.467 2.774.868.86 1.525 1.887 2.202 2.89.72 1.066 1.494 2.082 2.48 2.915.348.291.626.513.892.677-.802.09-2.14.109-3.055-.615zm1.001-6.44a.306.306 0 0 1 .415-.287.3.3 0 0 1 .113.074.3.3 0 0 1 .086.214c0 .17-.136.307-.308.307a.303.303 0 0 1-.306-.307m3.11 1.596c-.2.081-.4.151-.591.16a1.25 1.25 0 0 1-.798-.254c-.274-.23-.47-.358-.551-.758a1.7 1.7 0 0 1 .015-.588c.07-.327-.007-.537-.238-.727-.188-.156-.426-.199-.689-.199a.6.6 0 0 1-.254-.078.253.253 0 0 1-.114-.358 1 1 0 0 1 .192-.21c.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.392.451.462.576.685.915.176.264.336.536.446.848.066.194-.02.353-.25.45";
 
-    /** 失败页样式：暗场 + 柔光 + 卡片，跟引擎界面同一套气质。 */
+    /** 失败页样式：浅色、去卡片化 —— 靠留白、字号与分隔线建立层级，不再用边框。 */
     private static final String FAIL_CSS =
-        ".glow{position:fixed;inset:0;pointer-events:none;background:"
-        + "radial-gradient(62% 42% at 50% -8%,rgba(59,130,246,.17),transparent 70%),"
-        + "radial-gradient(55% 42% at 50% 108%,rgba(139,92,246,.10),transparent 70%)}"
-        + "*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;"
-        + "padding:22px;background:#0A0C10;color:#E9EBEE;font:15px/1.65 -apple-system,system-ui,'Segoe UI',Roboto,"
+        "*{box-sizing:border-box}"
+        + "html,body{background:#F7F8FA}"
+        + "body{margin:0;color:#14171C;font:15px/1.7 -apple-system,system-ui,'Segoe UI',Roboto,"
         + "'PingFang SC','Noto Sans CJK SC',sans-serif;-webkit-font-smoothing:antialiased}"
-        + ".card{position:relative;max-width:430px;width:100%;background:#12151B;border:1px solid #242A33;"
-        + "border-radius:20px;padding:24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.55)}"
-        + ".brand{display:flex;align-items:center;gap:9px;color:#7C8593;font-size:10.5px;letter-spacing:.16em;font-weight:600}"
-        + ".brand svg{width:21px;height:21px;fill:#fff;opacity:.92;flex:none}"
-        + "h1{font-size:21px;line-height:1.35;margin:15px 0 8px;font-weight:650;letter-spacing:-.01em}"
-        + ".sub{color:#98A0AB;font-size:13.5px;margin:0 0 16px}"
-        + ".chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}"
-        + ".chip{font-size:11.5px;padding:4px 11px;border-radius:999px;border:1px solid #2A3039;color:#B9C0CA;background:#161A21}"
-        + ".chip b{color:#F1F3F5;font-weight:600}"
-        + ".chip.warn{color:#E9C46A;border-color:#4A3A18;background:#1E190F}"
-        + ".banner{border:1px solid #4A3A18;border-radius:12px;background:#1C1710;padding:12px 14px;margin:0 0 14px}"
-        + ".banner .bt{color:#F0CE7C;font-size:13px;font-weight:600;margin-bottom:3px}"
-        + ".banner .bs{color:#B9A87E;font-size:12.5px;line-height:1.65}"
-        + ".banner code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;background:#0F1115;"
-        + "border:1px solid #2A2F38;border-radius:5px;padding:1px 5px;color:#D8C79B}"
-        + ".box{border:1px solid #262C35;border-left:2px solid #F07167;border-radius:12px;background:#0E1116;padding:13px 15px}"
-        + ".label{font-size:10.5px;letter-spacing:.09em;color:#6E7681;margin-bottom:7px;font-weight:600}"
-        + ".err{font:12.5px/1.65 ui-monospace,Menlo,Consolas,monospace;color:#CBD2DB;white-space:pre-wrap;"
-        + "word-break:break-word;max-height:130px;overflow:auto}"
-        + "details{margin-top:10px}summary{cursor:pointer;color:#8B93A1;font-size:12.5px;list-style:none;display:flex;"
-        + "align-items:center;gap:6px}summary::-webkit-details-marker{display:none}"
-        + "summary:before{content:'';width:0;height:0;border-left:4px solid #5C6572;"
-        + "border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;transition:transform .15s ease}"
+        + ".wrap{max-width:460px;margin:0 auto;padding:clamp(26px,8vh,58px) 24px 40px}"
+        + ".brand{display:flex;align-items:center;gap:8px;color:#8A929E;font-size:10.5px;"
+        + "letter-spacing:.18em;font-weight:600}"
+        + ".brand svg{width:20px;height:20px;fill:#14171C;flex:none;opacity:.9}"
+        + "h1{font-size:25px;line-height:1.3;margin:18px 0 10px;font-weight:650;letter-spacing:-.015em}"
+        + ".sub{color:#5C6572;font-size:14px;margin:0 0 20px;max-width:33em}"
+        + ".facts{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:#8A929E;font-size:12px;margin:0 0 24px}"
+        + ".facts i{width:4px;height:4px;border-radius:50%;background:#C9CED6;flex:none}"
+        + ".note{border-left:2px solid #B45309;padding:1px 0 1px 12px;margin:0 0 26px}"
+        + ".note b{display:block;color:#8A5A00;font-size:13.5px;font-weight:600;margin-bottom:2px}"
+        + ".note span{color:#8A5A00;opacity:.86;font-size:13px;line-height:1.7}"
+        + ".note code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#FFF1D6;"
+        + "border-radius:4px;padding:1px 5px;color:#7A4E00;word-break:break-all}"
+        + ".label{font-size:11px;letter-spacing:.12em;color:#8A929E;font-weight:600;margin:0 0 8px}"
+        + ".err{font:12.5px/1.75 ui-monospace,Menlo,Consolas,monospace;color:#3F4650;background:#EEF1F5;"
+        + "border-radius:10px;padding:12px 14px;white-space:pre-wrap;word-break:break-word;"
+        + "max-height:132px;overflow:auto}"
+        + "details{margin-top:12px}"
+        + "summary{cursor:pointer;color:#5C6572;font-size:13px;list-style:none;display:flex;align-items:center;gap:6px}"
+        + "summary::-webkit-details-marker{display:none}"
+        + "summary:before{content:'';width:0;height:0;border-left:4.5px solid #8A929E;"
+        + "border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .15s ease}"
         + "details[open] summary:before{transform:rotate(90deg)}"
-        + "pre{margin:8px 0 0;padding:10px 12px;border-radius:9px;background:#0A0D11;color:#8B93A1;border:1px solid #20252D;"
-        + "font:11px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;max-height:150px;overflow:auto}"
-        + ".meta{display:flex;align-items:center;gap:7px;color:#6E7681;font-size:11.5px;margin:11px 0 0}"
-        + ".meta b{color:#99A1AC;font-weight:500}"
-        + ".dot{flex:none;width:3px;height:3px;border-radius:50%;background:#39404A}"
-        + ".actions{margin-top:18px;display:flex;flex-direction:column;gap:10px}"
-        + "button{font-family:inherit;border:0;width:100%;border-radius:14px;font-size:15px;font-weight:600;"
-        + "height:48px;padding:0;-webkit-tap-highlight-color:transparent;transition:transform .06s}"
+        + "pre{margin:9px 0 0;padding:10px 12px;border-radius:8px;background:#EEF1F5;color:#5C6572;"
+        + "font:11px/1.65 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;"
+        + "word-break:break-all;max-height:150px;overflow:auto}"
+        + ".files{margin:24px 0 0}"
+        + ".f{display:flex;gap:12px;padding:10px 0;border-top:1px solid #E8EBF0;font-size:12.5px}"
+        + ".f:last-child{border-bottom:1px solid #E8EBF0}"
+        + ".f .k{flex:none;width:64px;color:#8A929E}"
+        + ".f .v{color:#3F4650;word-break:break-all}"
+        + ".f .v em{font-style:normal;color:#8A929E;display:block;font-size:11.5px;margin-top:2px}"
+        + ".actions{margin:30px 0 0;display:flex;flex-direction:column;gap:6px}"
+        + "button{font-family:inherit;border:0;width:100%;border-radius:12px;font-size:15px;"
+        + "height:50px;padding:0;-webkit-tap-highlight-color:transparent;transition:transform .06s}"
         + "button:active{transform:scale(.985)}"
-        + ".primary{background:#EDEFF2;color:#0C0E12}"
-        + ".ghost{background:transparent;color:#D5D9DF;border:1px solid #2C323B;height:46px;font-weight:500;font-size:14px}"
-        + ".foot{color:#6E7681;font-size:12px;line-height:1.7;margin:16px 0 0}";
+        + ".primary{background:#14171C;color:#FFFFFF;font-weight:600}"
+        + ".ghost{background:transparent;color:#3F4650;font-size:14px;font-weight:500;height:46px}"
+        + ".foot{color:#8A929E;font-size:12px;line-height:1.8;margin:26px 0 0}";
 
     /** 安全模式横幅（浮在页面顶部，点一下可恢复上次配置）。 */
     private android.view.View safeBar;
@@ -162,6 +166,7 @@ public class MainActivity extends Activity {
             }
             final String url = "http://127.0.0.1:" + Engine.port() + "/" + (t != null ? "?token=" + t : "");
             loaded = true;
+            if (boot != null) boot.engineUp();
             w.loadUrl(url);
             // 重启后 WebView 偶发"已加载但不重绘"（表现为白屏，碰一下屏幕才恢复）：
             // 主动复位一次 surface，并复用 boot() 那套「正文为空就自动重载」的自检。
@@ -201,6 +206,23 @@ public class MainActivity extends Activity {
         splash = new Splash(this);
         root.addView(splash, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        // 启动动画：终端逐行敲日志，引擎就绪后点亮鲸鱼再擦除进场。
+        // 它是独立的一层 WebView，盖在 Splash 上；Splash 立刻隐形，避免两层同时画。
+        try {
+            boot = new BootScreen(this, new BootScreen.Listener() {
+                @Override public void onBootFinished() { onBootAnimFinished(); }
+                @Override public void onBootReveal() { revealUnderlying(); }
+            }, buildBootHtml());
+            root.addView(boot.view(), new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            splash.setVisibility(android.view.View.GONE);
+        } catch (Throwable e) {
+            // WebView 起不来就退回原生开屏，别把启动拖死
+            boot = null;
+            Life.note(this, "启动动画不可用，改用原生开屏：" + e);
+            splash.setVisibility(android.view.View.VISIBLE);
+        }
 
         // 交接图层必须在开屏**之上**：鱼一边飞、开屏背景一边化掉，鱼不能被盖在自己家开屏下面。
         // 预先建好、常驻；交接时只改变换属性（translation/scale/alpha），
@@ -374,7 +396,7 @@ public class MainActivity extends Activity {
                 // 与其等 15 秒自检，不如当场重启一次拿新令牌。
                 Life.note(this, "启动时没有现成 token，重启引擎取新令牌");
                 Engine.stop();
-                t = Engine.ensure(this, msg -> note("正在重新启动引擎…"));
+                t = Engine.ensure(this, msg -> note("正在重启引擎"));
                 long d2 = System.currentTimeMillis() + 60000;
                 while (!Engine.httpReady() && System.currentTimeMillis() < d2) {
                     try { Thread.sleep(300); } catch (InterruptedException e) { return; }
@@ -385,7 +407,7 @@ public class MainActivity extends Activity {
             if (probeReleaseApi() == 404) {
                 Life.note(this, "更新接口 404：引擎进程没加载当前插件，重启引擎");
                 Engine.stop();
-                t = Engine.ensure(this, msg -> note("正在重新启动引擎…"));
+                t = Engine.ensure(this, msg -> note("正在重启引擎"));
                 long d3 = System.currentTimeMillis() + 60000;
                 while (!Engine.httpReady() && System.currentTimeMillis() < d3) {
                     try { Thread.sleep(300); } catch (InterruptedException e) { return; }
@@ -402,7 +424,7 @@ public class MainActivity extends Activity {
                     Life.note(this, "boot 完成但 Activity 已销毁，丢弃这次导航");
                     return;
                 }
-                note("加载界面…");
+                note("正在加载界面");
                 w.loadUrl(url);
                 loaded = true;
                 if (!watchStarted) {
@@ -483,6 +505,7 @@ public class MainActivity extends Activity {
 
     /** 失败收口：把引擎 stdout 尾巴 + DSH 自己写的 startup-*.log 回传到本机下载服务。 */
     private void fail(File root, String why) {
+        if (boot != null) { boot.dismiss(); boot = null; }
         final int fails = SafeMode.failure(this, why);
         final String snap = snapshotEngineLog(root);
         final StringBuilder sb = new StringBuilder(4096);
@@ -566,146 +589,139 @@ public class MainActivity extends Activity {
                     if (ln.startsWith("broken=")) broken = ln.substring("broken=".length()).trim();
                 }
             }
-            StringBuilder chips = new StringBuilder();
-            chips.append("<span class=chip>失败 <b>").append(fails).append("</b> 次</span>");
-            if (safe) chips.append("<span class='chip warn'>安全模式</span>");
-            else if (fails >= 2) chips.append("<span class='chip warn'>建议进安全模式</span>");
 
-            String banner;
+            String facts = "<span>连续失败 " + fails + " 次</span>";
+            if (safe) facts += "<i></i><span>安全模式</span>";
+            else if (fails >= 2) facts += "<i></i><span>建议切换安全模式</span>";
+
+            String note = "";
             if (safe) {
-                banner = "<div class=banner><div class=bt>安全模式已启用</div>"
-                        + "<div class=bs>已改用载荷里的最小配置启动。你的对话、技能、配置都没动"
-                        + (broken.isEmpty() ? "。" : "，旧配置保留为 <code>" + Utils.esc(broken) + "</code>。")
-                        + "</div></div>";
+                note = "<div class=note><b>当前处于安全模式</b><span>应用已使用最小配置启动，对话、技能与配置均未改动"
+                        + (broken.isEmpty() ? "。" : "，原配置保留为 <code>" + Utils.esc(broken) + "</code>，可在确认后恢复。")
+                        + "</span></div>";
             } else if (fails >= 2) {
-                banner = "<div class=banner><div class=bt>已连续失败 " + fails + " 次</div>"
-                        + "<div class=bs>再不行就进安全模式：旧配置原样保留，先用最小配置把引擎拉起来。</div></div>";
-            } else {
-                banner = "";
+                note = "<div class=note><b>连续失败 " + fails + " 次</b>"
+                        + "<span>建议切换安全模式：应用将以最小配置启动，原配置完整保留。</span></div>";
             }
 
-            StringBuilder details = new StringBuilder();
+            String details = "";
             if (log.length() > 0) {
-                details.append("<details><summary>技术详情</summary><pre>")
-                        .append(Utils.esc(log.toString())).append("</pre></details>");
+                details = "<details><summary>查看技术详情</summary><pre>" + Utils.esc(log.toString()) + "</pre></details>";
             }
 
-            StringBuilder meta = new StringBuilder();
-            if (snap != null) {
-                meta.append("<div class=meta><span class=dot></span>崩溃快照 ")
-                        .append("<b>").append(Utils.esc(snap)).append("</b>（已同步到 Documents/dsh-backup/last-crash.log）</div>");
-            }
-            if (logName != null) {
-                meta.append("<div class=meta><span class=dot></span>诊断日志 <b>")
-                        .append(Utils.esc(logName)).append("</b></div>");
+            StringBuilder files = new StringBuilder();
+            if (snap != null || logName != null) {
+                files.append("<div class=files>");
+                if (snap != null) {
+                    files.append("<div class=f><span class=k>崩溃快照</span><span class=v>").append(Utils.esc(snap))
+                            .append("<em>已同步至 Documents/dsh-backup/last-crash.log</em></span></div>");
+                }
+                if (logName != null) {
+                    files.append("<div class=f><span class=k>诊断日志</span><span class=v>")
+                            .append(Utils.esc(logName)).append("</span></div>");
+                }
+                files.append("</div>");
             }
 
-            StringBuilder btn = new StringBuilder();
-            btn.append("<button class=primary onclick='DSHShell.retry()'>重试</button>");
+            StringBuilder btn = new StringBuilder("<button class=primary onclick='DSHShell.retry()'>重试</button>");
             if (safe) btn.append("<button class=ghost onclick='DSHShell.restoreProfile()'>恢复上次配置</button>");
-            else if (fails >= 2) btn.append("<button class=ghost onclick='DSHShell.enterSafeMode()'>进入安全模式</button>");
+            else if (fails >= 2) btn.append("<button class=ghost onclick='DSHShell.enterSafeMode()'>切换至安全模式</button>");
 
-            String diff = Utils.esc(plain.isEmpty() ? "（没有拿到错误文本，看下面的技术详情）" : plain);
+            String diff = Utils.esc(plain.isEmpty() ? "未获取到错误文本，请查看技术详情。" : plain);
 
             String html = "<!doctype html><html><head><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'>"
-                    + "<meta name=color-scheme content=dark><style>" + FAIL_CSS + "</style></head><body>"
-                    + "<div class=glow></div>"
-                    + "<div class=card>"
+                    + "<meta name=color-scheme content=light><style>" + FAIL_CSS + "</style></head><body>"
+                    + "<div class=wrap>"
                     + "<div class=brand><svg viewBox='0 0 24 24'><path d='" + WHALE + "'/></svg><span>DEEPSEEK HARNESS</span></div>"
-                    + "<h1>引擎没能启动</h1>"
-                    + "<p class=sub>本地引擎这次没起来。重试通常就能好；一直失败就进安全模式 —— 只换配置，不动你的对话和技能。</p>"
-                    + "<div class=chips>" + chips + "</div>"
-                    + banner
-                    + "<div class=box><div class=label>错误信息</div><div class=err>" + diff + "</div>" + details + "</div>"
-                    + meta
+                    + "<h1>引擎启动失败</h1>"
+                    + "<p class=sub>本地引擎未能启动。多数情况下重试即可恢复；若持续失败，可切换至安全模式，"
+                    + "以最小配置启动，不影响已有对话与技能。</p>"
+                    + "<div class=facts>" + facts + "</div>"
+                    + note
+                    + "<div class=label>错误信息</div><div class=err>" + diff + "</div>" + details
+                    + files
                     + "<div class=actions>" + btn + "</div>"
-                    + "<p class=foot>多次失败可完全退出应用重开；仍不行就在系统设置里清除应用数据（会删除对话记录，清之前先留好 Documents/dsh-backup 里的备份）。</p>"
+                    + "<p class=foot>若问题持续，请完全退出应用后重新打开；必要时可在系统设置中清除应用数据"
+                    + "（将删除对话记录，请先保留 Documents/dsh-backup 中的备份）。</p>"
                     + "</div></body></html>";
+            w.loadDataWithBaseURL("http://127.0.0.1/", html, "text/html", "utf-8", null);
         });
     }
 
-    /**
-     * 页面自检：正常情况下 1 秒内 WebView 就有正文；如果 15 秒后正文几乎为空，
-     * 说明客户端脚本没起来（表现就是一块黑底 + 一只鲸鱼）。这里最多重载 3 次。
-     */
-    /** 引擎重启/重连期间的遮罩：暗场 + 柔光 + 卡片 + 呼吸的鱼 + 流光条。 */
+    /** 引擎重启/重连期间的遮罩：浅色底上直接排内容，不做卡片、不加边框。 */
     private void showReconnect(String msg) {
         if (reconnect == null) {
             FrameLayout root = new FrameLayout(this);
-            root.setBackground(new android.graphics.drawable.GradientDrawable(
-                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                    new int[]{0xFF0A0C10, 0xFF151A22}));
+            root.setBackgroundColor(0xFFF7F8FA);
 
-            // 卡片背后的柔光，避免整屏死黑
+            android.widget.LinearLayout col = new android.widget.LinearLayout(this);
+            col.setOrientation(android.widget.LinearLayout.VERTICAL);
+            col.setGravity(Gravity.CENTER_HORIZONTAL);
+            col.setMinimumWidth(px(260));
+
+            // 光晕和鱼放在同一个 180dp 的框里，两者同心 —— 之前挂在整屏中心，
+            // 鱼在整列偏上的位置，看起来就像光没包住鱼。
+            android.widget.FrameLayout stage = new android.widget.FrameLayout(this);
+            stage.setClipChildren(false);
             android.view.View halo = new android.view.View(this);
             android.graphics.drawable.GradientDrawable hg = new android.graphics.drawable.GradientDrawable(
                     android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                    new int[]{0x263B82F6, 0x00000000});
+                    new int[]{0x243B5BDB, 0x00000000});
             hg.setGradientType(android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT);
-            hg.setGradientRadius(px(220));
+            hg.setGradientRadius(px(72));
             hg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
             halo.setBackground(hg);
-            root.addView(halo, new FrameLayout.LayoutParams(px(440), px(440), Gravity.CENTER));
-
-            android.widget.LinearLayout card = new android.widget.LinearLayout(this);
-            card.setOrientation(android.widget.LinearLayout.VERTICAL);
-            card.setGravity(Gravity.CENTER_HORIZONTAL);
-            android.graphics.drawable.GradientDrawable cb = new android.graphics.drawable.GradientDrawable();
-            cb.setColor(0xFF14171D);
-            cb.setCornerRadius(px(24));
-            cb.setStroke(px(1), 0x1AFFFFFF);
-            card.setBackground(cb);
-            card.setPadding(px(30), px(30), px(30), px(26));
-            card.setElevation(px(18));
+            stage.addView(halo, new android.widget.FrameLayout.LayoutParams(px(140), px(140), Gravity.CENTER));
 
             android.widget.ImageView icon = new android.widget.ImageView(this);
             icon.setImageResource(R.drawable.ic_fish);
-            card.addView(icon, new android.widget.LinearLayout.LayoutParams(px(56), px(56)));
-            // 鱼的呼吸感
-            android.animation.ObjectAnimator breathe = android.animation.ObjectAnimator.ofFloat(icon, "alpha", 1f, 0.45f);
-            breathe.setDuration(1500);
+            icon.setColorFilter(0xFF14171C);
+            stage.addView(icon, new android.widget.FrameLayout.LayoutParams(px(52), px(52), Gravity.CENTER));
+            col.addView(stage, new android.widget.LinearLayout.LayoutParams(px(110), px(110)));
+            android.animation.ObjectAnimator breathe = android.animation.ObjectAnimator.ofFloat(icon, "alpha", 1f, 0.5f);
+            breathe.setDuration(1600);
             breathe.setRepeatCount(android.animation.ValueAnimator.INFINITE);
             breathe.setRepeatMode(android.animation.ValueAnimator.REVERSE);
             breathe.start();
 
             android.widget.TextView title = new android.widget.TextView(this);
             title.setText("正在重启引擎");
-            title.setTextColor(0xFFF0F2F5);
-            title.setTextSize(17f);
+            title.setTextColor(0xFF14171C);
+            title.setTextSize(18f);
             title.setLetterSpacing(0.01f);
             title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
             android.widget.LinearLayout.LayoutParams tp = new android.widget.LinearLayout.LayoutParams(-2, -2);
-            tp.topMargin = px(18);
-            card.addView(title, tp);
+            tp.topMargin = px(8);
+            col.addView(title, tp);
 
             reconnectMsg = new android.widget.TextView(this);
-            reconnectMsg.setTextColor(0xFF98A0AB);
-            reconnectMsg.setTextSize(13f);
+            reconnectMsg.setTextColor(0xFF5C6572);
+            reconnectMsg.setTextSize(13.5f);
             reconnectMsg.setGravity(Gravity.CENTER);
-            reconnectMsg.setMaxWidth(px(250));
+            reconnectMsg.setMaxWidth(px(260));
             reconnectMsg.setLineSpacing(px(3), 1f);
             android.widget.LinearLayout.LayoutParams mp = new android.widget.LinearLayout.LayoutParams(-2, -2);
             mp.topMargin = px(10);
-            card.addView(reconnectMsg, mp);
+            col.addView(reconnectMsg, mp);
 
             ShimmerBar bar = new ShimmerBar(this);
             bar.setStrokeWidth(px(3));
-            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(px(128), px(3));
-            lp.topMargin = px(22);
-            card.addView(bar, lp);
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(px(120), px(3));
+            lp.topMargin = px(26);
+            col.addView(bar, lp);
 
             android.widget.TextView hint = new android.widget.TextView(this);
-            hint.setText("无需操作 · 好了会自动回来");
-            hint.setTextColor(0xFF666E7A);
-            hint.setTextSize(11.5f);
-            hint.setLetterSpacing(0.03f);
+            hint.setText("完成后将自动恢复，无需操作");
+            hint.setTextColor(0xFF8A929E);
+            hint.setTextSize(12.5f);
+            hint.setLetterSpacing(0.02f);
             android.widget.LinearLayout.LayoutParams hp = new android.widget.LinearLayout.LayoutParams(-2, -2);
-            hp.topMargin = px(18);
-            card.addView(hint, hp);
+            hp.topMargin = px(20);
+            col.addView(hint, hp);
 
             FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(-2, -2);
             cp.gravity = Gravity.CENTER;
-            root.addView(card, cp);
+            root.addView(col, cp);
             root.setOnClickListener(v -> { /* 吃掉点击 */ });
 
             ((android.view.ViewGroup) web.getParent()).addView(root,
@@ -754,7 +770,7 @@ public class MainActivity extends Activity {
             if (w <= 0 || h <= 0) return;
             float r = h / 2f;
             rect.set(0, 0, w, h);
-            paint.setColor(0xFF232A34);
+            paint.setColor(0xFFE3E8F0);
             c.drawRoundRect(rect, r, r, paint);
 
             float band = w * 0.42f;
@@ -762,7 +778,7 @@ public class MainActivity extends Activity {
             float l = Math.max(0, x), rr = Math.min(w, x + band);
             if (rr - l < 2) return;
             paint.setShader(new android.graphics.LinearGradient(l, 0, rr, 0,
-                    new int[]{0x003B82F6, 0xFF3B82F6, 0x003B82F6},
+                    new int[]{0x003B5BDB, 0xFF3B5BDB, 0x003B5BDB},
                     new float[]{0f, 0.5f, 1f}, android.graphics.Shader.TileMode.CLAMP));
             rect.set(l, 0, rr, h);
             c.drawRoundRect(rect, r, r, paint);
@@ -790,23 +806,23 @@ public class MainActivity extends Activity {
             bar.setOrientation(android.widget.LinearLayout.HORIZONTAL);
             bar.setGravity(Gravity.CENTER_VERTICAL);
             android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-            bg.setColor(0xF21C1810);
+            bg.setColor(0xFFFFF7E8);
             bg.setCornerRadius(px(14));
-            bg.setStroke(px(1), 0x4DA97A16);
             bar.setBackground(bg);
-            bar.setPadding(px(14), px(9), px(8), px(9));
+            bar.setPadding(px(14), px(10), px(8), px(10));
+            bar.setElevation(px(4));
 
             TextView t = new TextView(this);
-            t.setText("安全模式 · 已用最小配置启动");
-            t.setTextColor(0xFFE9C46A);
-            t.setTextSize(12f);
+            t.setText("安全模式 · 已使用最小配置启动");
+            t.setTextColor(0xFF8A5A00);
+            t.setTextSize(12.5f);
             t.setSingleLine(true);
             bar.addView(t, new android.widget.LinearLayout.LayoutParams(0, -2, 1f));
 
             TextView go = new TextView(this);
             go.setText("恢复配置");
-            go.setTextColor(0xFFF3D38B);
-            go.setTextSize(12f);
+            go.setTextColor(0xFFB45309);
+            go.setTextSize(12.5f);
             go.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
             go.setPadding(px(10), 0, px(6), 0);
             go.setOnClickListener(v -> confirmRestore());
@@ -814,7 +830,7 @@ public class MainActivity extends Activity {
 
             TextView x = new TextView(this);
             x.setText("✕");
-            x.setTextColor(0xFF7E7563);
+            x.setTextColor(0xFFB08A50);
             x.setTextSize(12f);
             x.setPadding(px(10), 0, px(4), 0);
             x.setOnClickListener(v -> bar.setVisibility(android.view.View.GONE));
@@ -835,12 +851,12 @@ public class MainActivity extends Activity {
     private void confirmRestore() {
         new android.app.AlertDialog.Builder(this)
                 .setTitle("恢复上次配置？")
-                .setMessage("会把当前最小配置换成上次保留的那份，然后重启引擎。"
-                        + "如果旧配置本身就有问题，还能再次进入安全模式。")
+                .setMessage("将用上次保留的配置替换当前最小配置，并重启引擎。"
+                        + "若旧配置仍存在问题，可再次进入安全模式。")
                 .setNegativeButton("取消", null)
                 .setPositiveButton("恢复", (d, w) -> {
                     if (safeBar != null) safeBar.setVisibility(android.view.View.GONE);
-                    toast("正在恢复配置并重启引擎…");
+                    toast("正在恢复配置并重启引擎");
                     new Thread(() -> {
                         try {
                             if (Engine.isUp()) Engine.stop();
@@ -890,7 +906,7 @@ public class MainActivity extends Activity {
             ui.post(() -> {
                 if (!up) {
                     needReload = true;
-                    showReconnect("正在重新连接本地引擎…");
+                    showReconnect("正在重新连接本地引擎");
                 } else if (needReload) {
                     needReload = false;
                     recoverReload();
@@ -984,7 +1000,7 @@ public class MainActivity extends Activity {
                 repairTried = true;
                 {
                     Life.note(this, "页面自检：正文只有 " + len + " 字，第 " + (round + 1) + " 次修复");
-                    note("页面没起来，正在自动重试…");
+                    note("界面加载未完成，正在重试");
                     if (round == 0) {
                         // 最常见的一种"空白"其实是 401 鉴权页：cookie 随旧引擎一起失效了。
                         // 单纯 reload 只会一直 401，必须重启引擎拿新 token 再进。
@@ -1023,7 +1039,7 @@ public class MainActivity extends Activity {
                             String u = "http://127.0.0.1:" + Engine.port() + "/" + (t != null ? "?token=" + t : "");
                             Life.note(this, "引擎已恢复，自动回到界面");
                             SafeMode.success(this);   // 活过来了，失败计数清零
-                            note("好了，正在回到界面…");
+                            note("连接已恢复，正在返回界面");
                             healing = false;
                             w.loadUrl(u);
                             loaded = true;
@@ -1048,7 +1064,7 @@ public class MainActivity extends Activity {
             Life.note(MainActivity.this, "JS 请求重启引擎");
             epLine("手动重启引擎");
             ui.post(() -> {
-                note("正在重启引擎…");
+                note("正在重启引擎");
                 new Thread(() -> {
                     Engine.stop();
                     boot();
@@ -1061,7 +1077,7 @@ public class MainActivity extends Activity {
             Life.note(MainActivity.this, "错误页点了重试");
             ui.post(() -> {
                 loaded = false;
-                note("正在重新启动引擎…");
+                note("正在重启引擎");
                 new Thread(MainActivity.this::boot, "boot-retry").start();
             });
         }
@@ -1072,7 +1088,7 @@ public class MainActivity extends Activity {
             Life.note(MainActivity.this, "错误页请求进入安全模式");
             ui.post(() -> {
                 loaded = false;
-                note("正在进入安全模式…");
+                note("正在切换至安全模式");
                 new Thread(() -> {
                     // 先让引擎退干净，否则它可能还在往旧 profile 里写，和重建撞在一起
                     Engine.stop();
@@ -1090,7 +1106,7 @@ public class MainActivity extends Activity {
             Life.note(MainActivity.this, "错误页请求恢复上次配置");
             ui.post(() -> {
                 loaded = false;
-                note("正在恢复上次配置…");
+                note("正在恢复上次配置");
                 new Thread(() -> {
                     Engine.stop();
                     try { Thread.sleep(1200); } catch (InterruptedException ignored) { }
@@ -1144,7 +1160,10 @@ public class MainActivity extends Activity {
                 if (v.getVisibility() != android.view.View.VISIBLE) {
                     v.setVisibility(android.view.View.VISIBLE);
                 }
-                hideSplash(520);
+                pageReadyHint = true;
+                // 页面（引擎）真的能画了，才允许启动动画收尾——否则会露出白屏
+                if (boot != null) boot.engineReady();
+                if (bootAnimDone) revealNow(); else hideSplash(520);
                 hideReconnect();
                 refreshSafeBar();
                 injectProbe(v, url);
@@ -1383,7 +1402,7 @@ public class MainActivity extends Activity {
         public void installPending() {
             final java.io.File f = pendingFile();
             if (f == null) {
-                showToast("没有已下载的更新包");
+                showToast("未找到已下载的安装包");
                 dlProgress("", 0, 0, "");
                 return;
             }
@@ -2387,7 +2406,7 @@ public class MainActivity extends Activity {
             Life.note(this, "转交系统浏览器 " + u);
         } catch (Throwable e) {
             Life.note(this, "打不开外部链接：" + u + " " + e);
-            toast("这个链接系统里没有能打开的 App：" + u);
+            toast("系统内没有可打开该链接的应用：" + u);
         }
     }
 
@@ -2579,7 +2598,7 @@ public class MainActivity extends Activity {
         final String name = Utils.guessName(url, contentDisposition);
         Life.note(this, "下载开始 " + name + " mime=" + mime + " <- " + url);
         if (url == null || !(url.startsWith("http://") || url.startsWith("https://"))) {
-            showToast("这个地址没法下载：" + url);
+            showToast("无法下载该地址：" + url);
             return;
         }
         synchronized (this) {
@@ -2679,7 +2698,7 @@ public class MainActivity extends Activity {
         Life.note(this, "准备安装 " + apk.getName() + " " + apk.length() + " B");
         try {
             if (android.os.Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
-                showToast("请允许「安装未知应用」后再装");
+                showToast("请先允许「安装未知应用」权限");
                 try {
                     android.content.Intent settings = new android.content.Intent(
                             android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
@@ -2698,7 +2717,7 @@ public class MainActivity extends Activity {
             intent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
             intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
-            showToast("已交给系统安装器");
+            showToast("已交由系统安装器处理");
         } catch (Throwable e) {
             Life.note(this, "安装失败 " + e);
             showToast("安装失败：" + e);
@@ -2747,6 +2766,62 @@ public class MainActivity extends Activity {
      * 鱼标中心约 (28dp, 30dp)），同时开屏背景先化掉、页面内容从下方 10dp 淡入上浮。
      * 全程约 520ms；超过 600ms 就会觉得在等。
      */
+    /** 启动动画播完（或超时）：等页面也画好再撤层，避免露出白屏。 */
+    private void onBootAnimFinished() {
+        bootAnimDone = true;
+        if (pageReadyHint) revealNow();
+        // 页面还没好：先让启动页停在最后一帧，等 onPageFinished 再交接
+    }
+
+    /** 鲸鱼起飞前：先让主界面可见，启动层此时已透明，飞行轨迹叠在应用上。 */
+    private void revealUnderlying() {
+        WebView w = web;
+        if (w != null && w.getVisibility() != android.view.View.VISIBLE) {
+            w.setVisibility(android.view.View.VISIBLE);
+        }
+        hideSplash(0);
+    }
+
+    private void revealNow() {
+        if (boot != null) { boot.dismiss(); boot = null; }
+        hideSplash(0);
+        WebView w = web;
+        if (w != null && w.getVisibility() != android.view.View.VISIBLE) {
+            w.setVisibility(android.view.View.VISIBLE);
+        }
+    }
+
+    /** 把真实数据填进启动页模板：技能/插件数、引擎版本、架构、端口、沙箱。 */
+    private String buildBootHtml() {
+        String html = Rootfs.assetTextLarge(this, "boot.html");
+        if (html == null) return "<html><body style=\"background:#FBFBF8\"></body></html>";
+        String ver;
+        try {
+            ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Throwable e) {
+            ver = "1.0.14";
+        }
+        String eng;
+        try { eng = engineVersion(); } catch (Throwable e) { eng = ""; }
+        if (eng == null || eng.trim().isEmpty() || "unknown".equals(eng.trim())) eng = "0.2.2-rc.5";
+        String arch = "arm64";
+        try {
+            String[] abis = android.os.Build.SUPPORTED_ABIS;
+            if (abis != null && abis.length > 0) {
+                String a = abis[0];
+                if (a.contains("64")) arch = a.startsWith("x86") ? "x86_64" : "arm64";
+                else arch = a.startsWith("x86") ? "x86" : "arm32";
+            }
+        } catch (Throwable ignored) { }
+        return html
+                .replace("__ENGINE__", eng)
+                .replace("__ARCH__", arch)
+                .replace("__PORT__", String.valueOf(Engine.port()))
+                .replace("__SANDBOX__", "workspace-write · degraded")
+                .replace("__SANDBOX_STATE__", "degraded")
+                .replace("__VERSION__", ver == null ? "1.0.14" : ver);
+    }
+
     private void hideSplash(long delay) {
         final Splash s = splash;
         if (s == null) return;
@@ -2774,109 +2849,6 @@ public class MainActivity extends Activity {
         // 任何一帧对 WebView 的重合成都会掉帧，这里是上一版"卡一下"的根源。
 
         boolean flying = false;
-        if (h != null && fishView != null && overlay != null) {
-            float[] geo = s.fishCenter(h); // 必须在 beginHandoff 之前取（之后开屏里的鱼会藏起来）
-            float size = geo[2] > 0 ? geo[2] : dp(FISH_DP);
-            float startCx = geo[0];
-            float startCy = geo[1];
-            // 落点：优先用页面实测的鱼标位置（CSS px ≈ dp，乘密度换成 px）；
-            // 量不到才退回老的估算值 —— 这就是上一版"飞到偏了"的地方。
-            final float density = getResources().getDisplayMetrics().density;
-            final float targetCx = anchorCx > 0f ? anchorCx * density : dp(28);
-            final float targetCy = anchorCy > 0f ? anchorCy * density : dp(30);
-            final float aimSize = anchorSize > 0f ? anchorSize * density : dp(24);
-            float endScale = aimSize / size;
-
-            // 视图是启动时按 FISH_DP 布局在 overlay 左上角的，这里只算"从布局位置出发要偏移多少"。
-            float laidCx = dp(FISH_DP) / 2f;
-            float laidCy = dp(FISH_DP) / 2f;
-            float baseX = startCx - laidCx;
-            float baseY = startCy - laidCy;
-
-            fishView.setImageBitmap(s.fishBitmap());
-            fishView.setPivotX(dp(FISH_DP) / 2f);
-            fishView.setPivotY(dp(FISH_DP) / 2f);
-            fishView.setTranslationX(baseX);
-            fishView.setTranslationY(baseY);
-            fishView.setScaleX(1f);
-            fishView.setScaleY(1f);
-            fishView.setRotation(0f);
-            fishView.setAlpha(1f);
-            fishView.setVisibility(android.view.View.VISIBLE);
-            fishView.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null);
-
-            // 辉光也预先布局在 overlay 里，只用 translation 定位
-            if (glowView != null) {
-                float g = dp(150) / 2f;
-                glowView.setTranslationX(startCx - g);
-                glowView.setTranslationY(startCy - g);
-                glowView.setScaleX(0.45f);
-                glowView.setScaleY(0.45f);
-                glowView.setAlpha(0.8f);
-                glowView.setVisibility(android.view.View.VISIBLE);
-                glowView.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null);
-                glowView.animate()
-                        .alpha(0f).scaleX(1.7f).scaleY(1.7f)
-                        .setStartDelay(30).setDuration(620)
-                        .setInterpolator(new android.view.animation.PathInterpolator(0.05f, 0.7f, 0.1f, 1f))
-                        .withEndAction(() -> {
-                            glowView.setVisibility(android.view.View.INVISIBLE);
-                            glowView.setLayerType(android.view.View.LAYER_TYPE_NONE, null);
-                        })
-                        .start();
-            }
-
-            // 二次贝塞尔：控制点沿位移法线鼓出 0.18×距离，直线看起来像"被吸走"
-            final float dx = targetCx - startCx;
-            final float dy = targetCy - startCy;
-            float dist = (float) Math.hypot(dx, dy);
-            if (dist < 1f) dist = 1f;
-            final float bend = dist * 0.18f;
-            final float cxp = startCx + dx / 2f + (-dy / dist) * bend;
-            final float cyp = startCy + dy / 2f + (dx / dist) * bend;
-
-            // 位移与缩放绑在同一个进度上：位置走多远，鱼就缩多小。
-            // 曲线缓入缓出（不是 emphasized-decelerate 那种前端极快），820ms 全程可见地在缩。
-            final float fStartCx = startCx;
-            final float fStartCy = startCy;
-            android.animation.ValueAnimator fly = android.animation.ValueAnimator.ofFloat(0f, 1f);
-            fly.setStartDelay(30);
-            fly.setDuration(820);
-            fly.setInterpolator(new android.view.animation.PathInterpolator(0.42f, 0f, 0.18f, 1f));
-            fly.addUpdateListener(a -> {
-                float t = (Float) a.getAnimatedValue();
-                float u = 1f - t;
-                float x = u * u * fStartCx + 2f * u * t * cxp + t * t * targetCx;
-                float y = u * u * fStartCy + 2f * u * t * cyp + t * t * targetCy;
-                fishView.setTranslationX(x - laidCx);
-                fishView.setTranslationY(y - laidCy);
-                float sc = 1f + (endScale - 1f) * t;
-                fishView.setScaleX(sc);
-                fishView.setScaleY(sc);
-                fishView.setRotation(-8f * (1f - t));
-            });
-            fly.addListener(new android.animation.AnimatorListenerAdapter() {
-                @Override
-                public void onAnimationEnd(android.animation.Animator a) {
-                    // 落点：先轻轻一涨，再缩一点被"吸进"侧栏，最后淡掉
-                    fishView.animate().scaleX(endScale * 1.08f).scaleY(endScale * 1.08f)
-                            .setDuration(90)
-                            .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f))
-                            .withEndAction(() -> fishView.animate()
-                                    .scaleX(endScale * 0.9f).scaleY(endScale * 0.9f).alpha(0f)
-                                    .setDuration(180)
-                                    .setInterpolator(new android.view.animation.PathInterpolator(0.3f, 0f, 1f, 1f))
-                                    .withEndAction(() -> {
-                                        fishView.setVisibility(android.view.View.INVISIBLE);
-                                        fishView.setLayerType(android.view.View.LAYER_TYPE_NONE, null);
-                                    })
-                                    .start())
-                            .start();
-                }
-            });
-            fly.start();
-            flying = true;
-        }
 
         // 开屏分层退场：进度条 → 状态 → 标题 → 背景（细节见 Splash.beginHandoff）
         s.beginHandoff();
@@ -2963,7 +2935,7 @@ public class MainActivity extends Activity {
             if (up) return;
             ui.post(() -> {
                 loaded = false;
-                note("引擎没在跑，正在重新拉起…");
+                note("引擎未运行，正在重新启动");
                 startService(new Intent(this, EngineService.class));
                 new Thread(this::boot, "reboot").start();
             });

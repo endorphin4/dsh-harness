@@ -38,7 +38,7 @@ public class Splash extends FrameLayout {
     private ValueAnimator dotsAnim;
     private final View glow;
 
-    private String status = "正在启动…";
+    private String status = "正在启动本地引擎";
     private ObjectAnimator floatAnim;
     private ObjectAnimator breathe;
     private boolean stopped;
@@ -95,6 +95,8 @@ public class Splash extends FrameLayout {
         Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bmp);
         Drawable d = getResources().getDrawable(R.drawable.ic_fish, getContext().getTheme());
+        // 白底上白鱼看不见：统一染成墨色，和文字一个色阶
+        d.setTint(0xFF14171C);
         d.setBounds(0, 0, size, size);
         d.draw(canvas);
         fishBitmap = bmp;

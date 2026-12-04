@@ -50,6 +50,9 @@ cp -f "$APP/assets/dpkg-status.txt" "$APP/assets/dpkg-available.txt" "$APP/asset
 rm -rf "$APP/assets"; mkdir -p "$APP/assets"
 cp -a "$ASSETS_KEEP/dpkg-lists" "$APP/assets/" 2>/dev/null || true
 cp -f "$ASSETS_KEEP/dpkg-status.txt" "$ASSETS_KEEP/dpkg-available.txt" "$ASSETS_KEEP/payload-bin.txt" "$APP/assets/" 2>/dev/null || true
+
+# 启动动画页面：assets 每轮都会被清空，源文件放在 src/main/boot/，这里补回去
+cp -f "$PROJ/app/src/main/boot/boot.html" "$APP/assets/boot.html"
 # dpkg 包装器作为资产，App 启动时自愈写入 usr/bin/dpkg（免去重打 254 MB 载荷）
 cp -f "$PROJ/payload/overrides/usr/bin/dpkg" "$APP/assets/dpkg-wrapper.sh"
 # dpkg 文件清单（75 个基础包），随 APK 下发，启动时自愈补进 info/*.list
