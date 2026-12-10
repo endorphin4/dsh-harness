@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 开屏三点：state/idle（dsw-alias-state-idle-primary），和页面里的禁用/占位点同一档灰度 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <solid android:color="#FFC9CED6" />
+    <solid android:color="@color/state_idle" />
 </shape>

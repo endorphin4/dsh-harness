@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>浅色令牌统一 · 设计参照</title>
+<style>
+  :root{
+    /* 本页自身就按「建议后的令牌」渲染 —— 这页长什么样，统一后就长什么样 */
+    --bg:#FFFFFF; --page:#F9FAFB; --l1:#0F1115; --l2:#61666B; --l3:#81858C;
+    --line:#E5E5E5; --line-soft:#F0F1F3; --accent:#4176E6; --accent-soft:#E4EDFD;
+    --warn-bg:#FEF5E7; --warn-ink:#8A5A00; --warn-act:#B45309; --idle:#D4D4D4;
+    --mono:ui-monospace,SFMono-Regular,"Roboto Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--l1);
+    font:14px/1.62 -apple-system,system-ui,"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:56px 40px 64px}
+  .eyebrow{font:600 11px/1 var(--mono);letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+  h1{margin:14px 0 0;font-size:31px;line-height:1.2;font-weight:680;letter-spacing:-.015em}
+  .lead{margin:14px 0 0;max-width:660px;font-size:14.5px;color:var(--l2)}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+  .chip{font:500 11.5px/1 var(--mono);color:var(--l2);background:var(--page);
+        border:1px solid var(--line-soft);border-radius:999px;padding:7px 11px}
+  .chip b{color:var(--l1);font-weight:600}
+
+  section{margin-top:52px}
+  h2{display:flex;align-items:baseline;gap:10px;margin:0 0 6px;font-size:15px;font-weight:650;letter-spacing:.01em}
+  h2 .n{font:600 11px/1 var(--mono);color:var(--accent);letter-spacing:.08em}
+  .sub{margin:0 0 20px;color:var(--l2);font-size:13px;max-width:720px}
+  .hr{height:1px;background:var(--line-soft);margin:0 0 22px}
+
+  /* ---- 01 三列色板 ---- */
+  .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .col{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .col-h{padding:12px 14px;border-bottom:1px solid var(--line-soft);background:var(--page)}
+  .col-h .t{font-size:12.5px;font-weight:650}
+  .col-h .f{font:11px/1.5 var(--mono);color:var(--l3);margin-top:3px}
+  .col-b{padding:6px 14px 12px}
+  .sw{display:flex;align-items:center;gap:10px;padding:5px 0}
+  .sw i{width:20px;height:20px;border-radius:5px;flex:none;border:1px solid rgba(0,0,0,.07)}
+  .sw .nm{flex:1;font-size:12px}
+  .sw .hx{font:11.5px/1 var(--mono);color:var(--l3)}
+  .flag{font:600 9.5px/1 var(--mono);color:var(--warn-act);background:var(--warn-bg);
+        border-radius:4px;padding:3px 4px;letter-spacing:.04em}
+
+  /* ---- 五个蓝 ---- */
+  .blues{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px}
+  .blue{border:1px solid var(--line);border-radius:11px;overflow:hidden}
+  .blue .b{height:46px}
+  .blue .c{padding:8px 10px}
+  .blue .v{font:11.5px/1 var(--mono)}
+  .blue .u{font-size:11px;color:var(--l3);margin-top:4px}
+
+  /* ---- 02 表 ---- */
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;font:600 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+     color:var(--l3);padding:0 10px 9px 0;border-bottom:1px solid var(--line)}
+  td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+  td.role{font-weight:600;white-space:nowrap}
+  td.mono,.mono{font-family:var(--mono);font-size:11.5px}
+  .swx{display:inline-flex;align-items:center;gap:7px}
+  .swx i{width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.08);flex:none}
+  .old{color:var(--l3);text-decoration:line-through;text-decoration-thickness:1px}
+  .de{font:600 11px/1 var(--mono);padding:3px 6px;border-radius:5px;background:var(--page);color:var(--l2);white-space:nowrap}
+  .de.big{background:var(--accent-soft);color:#2C5AC4}
+  .act{font-size:11.5px;color:var(--l2)}
+  .act.keep{color:var(--l3)}
+  .note{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--page)}
+  .note b{font-weight:650}
+  .note ol{margin:8px 0 0;padding-left:18px;font-size:12.5px;color:var(--l2)}
+  .note li{margin:5px 0}
+  .note ol.gl{list-style:none;padding-left:0}
+  .note ol.gl li{position:relative;padding-left:20px}
+  .note ol.gl li::before{position:absolute;left:0;top:0;color:var(--l3);font-weight:700}
+  .note ol.gl li:nth-child(1)::before{content:"①"}
+  .note ol.gl li:nth-child(2)::before{content:"②"}
+  .note ol.gl li:nth-child(3)::before{content:"③"}
+  .note code{font:11.5px var(--mono);background:#fff;border:1px solid var(--line-soft);border-radius:4px;padding:1px 5px}
+
+  /* ---- 03 A/B ---- */
+  .ab{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{border:1px solid var(--line);border-radius:14px;padding:16px;position:relative}
+  .card.rec{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .badge{position:absolute;top:12px;right:12px;font:600 10px/1 var(--mono);letter-spacing:.06em;
+         color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:4px 6px}
+  .ab h3{margin:0 0 4px;font-size:13.5px;font-weight:650}
+  .ab p{margin:0 0 14px;font-size:12px;color:var(--l2)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;
+       padding:0 18px;border-radius:12px;font:650 13px/1 system-ui;color:#fff;border:0}
+  .btn.dark{background:#0F1115}
+  .btn.blue{background:#3B5BDB}
+  .btn.blue2{background:#4176E6}
+  .btnrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .btn.mini{min-height:28px;padding:0 11px;border-radius:8px;font-size:11.5px;font-weight:600}
+  .kv{margin-top:12px;font:11.5px/1.7 var(--mono);color:var(--l3)}
+
+  /* ---- 04 场景 ---- */
+  .scenes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .scene{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .scene-h{padding:11px 14px;border-bottom:1px solid var(--line-soft);background:var(--page);
+           display:flex;justify-content:space-between;align-items:center}
+  .scene-h .t{font-size:12.5px;font-weight:650}
+  .scene-h .d{font:10.5px/1 var(--mono);color:var(--l3)}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .pane{padding:16px 14px 14px;position:relative}
+  .pane + .pane{border-left:1px solid var(--line-soft)}
+  .pane .lb{position:absolute;top:8px;left:10px;font:600 9.5px/1 var(--mono);
+            letter-spacing:.08em;color:var(--l3);text-transform:uppercase}
+  .pane.now .lb{color:#B08A50}
+  .mock{background:#fff;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden}
+
+  /* 开屏 */
+  .sp{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;
+      background:linear-gradient(180deg,#fff,#FBFCFE 55%,#F4F7FB)}
+  .sp .fish{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+            background:#14171C;box-shadow:0 0 0 10px rgba(59,106,242,.10)}
+  .sp.after .fish{background:#0F1115;box-shadow:0 0 0 10px rgba(65,118,230,.10)}
+  .sp .fish svg{width:22px;height:22px}
+  .sp .ttl{font-size:13px;font-weight:700;margin-top:12px;letter-spacing:.01em}
+  .sp .stt{font-size:10.5px;margin-top:5px}
+  .sp.now .stt{color:#6B7280}
+  .sp.after .stt{color:#61666B}
+  .dots{display:flex;gap:5px;margin-top:14px}
+  .dots i{width:5px;height:5px;border-radius:50%}
+  .sp.now .dots i{background:#C9CED6}
+  .sp.after .dots i{background:#D4D4D4}
+
+  /* 重连 */
+  .rc{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+  .rc.now{background:#F7F8FA}
+  .rc.after{background:#F9FAFB}
+  .rc .ic{width:20px;height:20px}
+  .rc.now .ic{color:#14171C} .rc.after .ic{color:#0F1115}
+  .rc.now .ic .track{stroke:#E3E8F0} .rc.after .ic .track{stroke:#E5E5E5}
+  .rc .ttl{font-size:12.5px;font-weight:650;margin-top:10px}
+  .rc .msg{font-size:10.5px;margin-top:5px;text-align:center;max-width:140px;line-height:1.5}
+  .rc.now .msg{color:#5C6572} .rc.after .msg{color:#61666B}
+  .bar{width:96px;height:3px;border-radius:99px;margin-top:14px;position:relative;overflow:hidden}
+  .rc.now .bar{background:#E3E8F0}
+  .rc.after .bar{background:#E5E5E5}
+  .bar s{position:absolute;top:0;left:38%;width:42%;height:100%;border-radius:99px}
+  .rc.now .bar s{background:#3B5BDB}
+  .rc.after .bar s{background:#4176E6}
+  .rc .hint{font-size:9.5px;margin-top:12px}
+  .rc.now .hint{color:#8A929E} .rc.after .hint{color:#81858C}
+
+  /* 安全横幅 */
+  .sb{padding:14px;display:flex;align-items:center;justify-content:center;min-height:150px;background:#fff;box-sizing:border-box}
+  .sbar{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:4px;border-radius:12px;padding:8px 8px 8px 10px;overflow:hidden;box-sizing:border-box}
+  .sb.now .sbar{background:#FFF7E8}
+  .sb.after .sbar{background:#FEF5E7}
+  .sbar .txt{flex:1;min-width:0;font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb.now .sbar .txt{color:#8A5A00} .sb.after .sbar .txt{color:#8A5A00}
+  .sbar .go{font-size:8.5px;font-weight:700;white-space:nowrap}
+  .sb.now .sbar .go{color:#B45309} .sb.after .sbar .go{color:#B45309}
+  .sbar .x{font-size:9px;margin-left:2px}
+  .sb.now .sbar .x{color:#B08A50} .sb.after .sbar .x{color:#81858C}
+
+  /* 引擎面板 */
+  .ep{padding:10px;background:#E9ECF2;min-height:150px;display:flex;align-items:center;justify-content:center}
+  .epc{background:#fff;border-radius:12px;padding:12px;width:100%;box-shadow:0 10px 26px -12px rgba(15,23,42,.35)}
+  .epc .hd{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:650}
+  .epc .hd .ico{width:17px;height:17px;border-radius:5px;display:flex;align-items:center;justify-content:center;
+                color:#fff;font-size:9px;font-weight:700}
+  .ep.now .ico{background:linear-gradient(135deg,#3b82f6,#6366f1)}
+  .ep.after .ico{background:#4176E6}
+  .epc .tabs{display:flex;gap:3px;margin-top:9px;padding:2px;border-radius:7px;background:rgba(15,23,42,.05)}
+  .epc .tabs span{flex:1;text-align:center;font-size:9.5px;padding:4px 0;border-radius:5px;color:#64748B}
+  .ep.after .epc .tabs span{color:#61666B}
+  .epc .tabs span.on{background:#fff;font-weight:650;box-shadow:0 1px 2px rgba(15,23,42,.10)}
+  .ep.now .epc .tabs span.on{color:#0f172a}
+  .ep.after .epc .tabs span.on{color:#0F1115}
+  .epc .pbtn{margin-top:9px;border-radius:8px;height:28px;display:flex;align-items:center;justify-content:center;
+             font-size:10.5px;font-weight:650;color:#fff}
+  .ep.now .pbtn{background:linear-gradient(180deg,#3b82f6,#2563eb);box-shadow:0 6px 14px -8px rgba(37,99,235,.7)}
+  .ep.after .pbtn{background:#0F1115;box-shadow:0 6px 14px -8px rgba(15,17,21,.55)}
+  .epc .lnk{margin-top:7px;text-align:center;font-size:9.5px}
+  .ep.now .lnk{color:#64748b} .ep.after .lnk{color:#61666B}
+  .diff{padding:9px 14px;border-top:1px solid var(--line-soft);font:10.5px/1.8 var(--mono);color:var(--l3);
+        background:#FCFCFD;word-break:normal;overflow-wrap:anywhere}
+  .diff b{font-weight:600;color:var(--l2)}
+
+  /* ---- 05 清单 ---- */
+  .plan td:first-child{font-family:var(--mono);font-size:11.5px;white-space:nowrap}
+  .plan td:last-child{text-align:right;color:var(--l3);font:11px var(--mono);white-space:nowrap}
+  footer{margin-top:54px;padding-top:18px;border-top:1px solid var(--line-soft);
+         font-size:11.5px;color:var(--l3);line-height:1.9}
+  footer code{font-family:var(--mono);font-size:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">DSH Harness · Android / 设计参照</div>
+  <h1>浅色令牌统一</h1>
+  <p class="lead">同一块屏幕上，外壳（Java 原生）和页面（WebView 里的 DSH）各用一套颜色。下面把三套摊开、对齐，并给出改完后的样子——颜色定了，代码也跟着改完了。</p>
+  <div class="meta">
+    <span class="chip">依据 <b>1.0.16</b></span>
+    <span class="chip">范围 <b>仅浅色</b></span>
+    <span class="chip">原则 <b>以页面为准</b></span>
+    <span class="chip">状态 <b>A 案已落地 · 编译通过</b></span>
+  </div>
+
+  <!-- ============ 01 ============ -->
+  <section>
+    <h2><span class="n">01</span>现状：三套色板并存</h2>
+    <p class="sub">外壳侧 <code>colors.xml</code> 只有 10 个命名色，另有 20 余处直接写死的十六进制；注入面板另用一套 Tailwind 灰；页面自己用的是 <code>--dsw-alias-*</code>。三者互不知道对方。</p>
+    <div class="hr"></div>
+
+    <div class="cols">
+      <div class="col">
+        <div class="col-h"><div class="t">外壳 · Android</div><div class="f">colors.xml + 硬编码</div></div>
+        <div class="col-b">
+          <div class="sw"><i style="background:#FFFFFF"></i><span class="nm">window_bg</span><span class="hx">#FFFFFF</span></div>
+          <div class="sw"><i style="background:#F7F8FA"></i><span class="nm">page_bg</span><span class="hx">#F7F8FA</span></div>
+          <div class="sw"><i style="background:#14171C"></i><span class="nm">ink</span><span class="hx">#14171C</span></div>
+          <div class="sw"><i style="background:#5C6572"></i><span class="nm">ink_2</span><span class="hx">#5C6572</span></div>
+          <div class="sw"><i style="background:#8A929E"></i><span class="nm">ink_3</span><span class="hx">#8A929E</span></div>
+          <div class="sw"><i style="background:#E8EBF0"></i><span class="nm">hairline</span><span class="hx">#E8EBF0</span></div>
+          <div class="sw"><i style="background:#3B5BDB"></i><span class="nm">accent</span><span class="hx">#3B5BDB</span></div>
+          <div class="sw"><i style="background:#EFF2FE"></i><span class="nm">accent_soft</span><span class="hx">#EFF2FE</span></div>
+          <div class="sw"><i style="background:#FFF7E8"></i><span class="nm">warn_bg</span><span class="hx">#FFF7E8</span></div>
+          <div class="sw"><i style="background:#8A5A00"></i><span class="nm">warn_ink</span><span class="hx">#8A5A00</span></div>
+          <div class="sw"><i style="background:#E3E8F0"></i><span class="nm">流动条轨道</span><span class="hx">#E3E8F0</span><span class="flag">写死</span></div>
+          <div class="sw"><i style="background:#6B7280"></i><span class="nm">开屏状态字</span><span class="hx">#6B7280</span><span class="flag">写死</span></div>
+          <div class="sw"><i style="background:#C9CED6"></i><span class="nm">开屏三点</span><span class="hx">#C9CED6</span><span class="flag">写死</span></div>
+          <div class="sw"><i style="background:#B08A50"></i><span class="nm">横幅关闭</span><span class="hx">#B08A50</span><span class="flag">写死</span></div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="col-h"><div class="t">注入的 Web 面板</div><div class="f">js/panel.js · js/chip.js</div></div>
+        <div class="col-b">
+          <div class="sw"><i style="background:#FFFFFF"></i><span class="nm">卡片底</span><span class="hx">#FFFFFF</span></div>
+          <div class="sw"><i style="background:#0F172A"></i><span class="nm">正文（兜底）</span><span class="hx">#0F172A</span></div>
+          <div class="sw"><i style="background:#64748B"></i><span class="nm">次级（兜底）</span><span class="hx">#64748B</span></div>
+          <div class="sw"><i style="background:#94A3B8"></i><span class="nm">胶囊灰</span><span class="hx">#94A3B8</span></div>
+          <div class="sw"><i style="background:rgba(15,23,42,.08)"></i><span class="nm">边框</span><span class="hx">rgba(15,23,42,.08)</span></div>
+          <div class="sw"><i style="background:rgba(15,23,42,.42)"></i><span class="nm">遮罩</span><span class="hx">rgba(15,23,42,.42)</span></div>
+          <div class="sw"><i style="background:#3B82F6"></i><span class="nm">主按钮 · 起</span><span class="hx">#3B82F6</span></div>
+          <div class="sw"><i style="background:#2563EB"></i><span class="nm">主按钮 · 止</span><span class="hx">#2563EB</span></div>
+          <div class="sw"><i style="background:#6366F1"></i><span class="nm">图标渐变 · 止</span><span class="hx">#6366F1</span></div>
+          <div class="sw"><i style="background:#10B981"></i><span class="nm">成功</span><span class="hx">#10B981</span></div>
+          <div class="sw"><i style="background:#F59E0B"></i><span class="nm">警告</span><span class="hx">#F59E0B</span></div>
+          <div class="sw"><i style="background:#E11D48"></i><span class="nm">危险</span><span class="hx">#E11D48</span></div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="col-h"><div class="t">页面 · 上游浅色</div><div class="f">--dsw-alias-*</div></div>
+        <div class="col-b">
+          <div class="sw"><i style="background:#FFFFFF"></i><span class="nm">bg-base</span><span class="hx">#FFFFFF</span></div>
+          <div class="sw"><i style="background:#F9FAFB"></i><span class="nm">sidebar-fill</span><span class="hx">#F9FAFB</span></div>
+          <div class="sw"><i style="background:#0F1115"></i><span class="nm">label-primary</span><span class="hx">#0F1115</span></div>
+          <div class="sw"><i style="background:#61666B"></i><span class="nm">label-secondary</span><span class="hx">#61666B</span></div>
+          <div class="sw"><i style="background:#81858C"></i><span class="nm">label-tertiary</span><span class="hx">#81858C</span></div>
+          <div class="sw"><i style="background:#0000000A"></i><span class="nm">border-l1</span><span class="hx">#0000000A</span></div>
+          <div class="sw"><i style="background:#0000001A"></i><span class="nm">border-l2</span><span class="hx">#0000001A</span></div>
+          <div class="sw"><i style="background:#0F1115"></i><span class="nm">brand-primary</span><span class="hx">#0F1115</span></div>
+          <div class="sw"><i></i><span class="nm">link</span><span class="hx">#4176E6</span></div>
+          <div class="sw"><i style="background:#E9ECF2"></i><span class="nm">bg-overlay</span><span class="hx">#E9ECF2</span></div>
+          <div class="sw"><i style="background:#FEF5E7"></i><span class="nm">state-warn-tertiary</span><span class="hx">#FEF5E7</span></div>
+          <div class="sw"><i style="background:#EC1313"></i><span class="nm">state-error-primary</span><span class="hx">#EC1313</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="blues">
+      <div class="blue"><div class="b" style="background:#3B5BDB"></div><div class="c"><div class="v">#3B5BDB</div><div class="u">外壳 accent</div></div></div>
+      <div class="blue"><div class="b" style="background:#3B6AF2"></div><div class="c"><div class="v">#3B6AF2</div><div class="u">开屏柔光</div></div></div>
+      <div class="blue"><div class="b" style="background:#3B82F6"></div><div class="c"><div class="v">#3B82F6</div><div class="u">面板按钮 · 起</div></div></div>
+      <div class="blue"><div class="b" style="background:#2563EB"></div><div class="c"><div class="v">#2563EB</div><div class="u">面板按钮 · 止</div></div></div>
+      <div class="blue"><div class="b" style="background:#4176E6"></div><div class="c"><div class="v">#4176E6</div><div class="u">页面链接</div></div></div>
+    </div>
+  </section>
+
+  <!-- ============ 02 ============ -->
+  <section>
+    <h2><span class="n">02</span>统一后的角色表（浅色）</h2>
+    <p class="sub">取「页面」为基准：它占屏时间 95%，且令牌系统完整、经过调校。外壳的 10 个角色全部能映射过去，只差 3 处需要单独决定，不是机械替换。</p>
+    <div class="hr"></div>
+
+    <table>
+      <thead>
+        <tr><th style="width:150px">角色</th><th style="width:190px">上游锚点</th><th style="width:120px">统一值</th><th style="width:130px">外壳现值</th><th style="width:78px">ΔE</th><th>动作</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="role">bg/base</td><td class="mono">--dsw-alias-bg-base</td><td><span class="swx"><i style="background:#FFFFFF"></i><span class="mono">#FFFFFF</span></span></td><td><span class="swx"><i style="background:#FFFFFF"></i><span class="mono">window_bg</span></span></td><td><span class="de">0</span></td><td class="act keep">不变</td></tr>
+        <tr><td class="role">bg/page</td><td class="mono">--dsw-specific-sidebar-fill</td><td><span class="swx"><i style="background:#F9FAFB"></i><span class="mono">#F9FAFB</span></span></td><td><span class="swx"><i style="background:#F7F8FA"></i><span class="mono old">#F7F8FA</span></span></td><td><span class="de">0.66</span></td><td class="act">换 · 不可辨</td></tr>
+        <tr><td class="role">surface</td><td class="mono">--dsw-alias-bg-layer-1</td><td><span class="swx"><i style="background:#FFFFFF"></i><span class="mono">#FFFFFF</span></span></td><td><span class="swx"><i style="background:#FFFFFF"></i><span class="mono">surface</span></span></td><td><span class="de">0</span></td><td class="act keep">不变</td></tr>
+        <tr><td class="role">label/l1</td><td class="mono">--dsw-alias-label-primary</td><td><span class="swx"><i style="background:#0F1115"></i><span class="mono">#0F1115</span></span></td><td><span class="swx"><i style="background:#14171C"></i><span class="mono old">#14171C</span></span></td><td><span class="de">1.99</span></td><td class="act">换 · 19.9:1</td></tr>
+        <tr><td class="role">label/l2</td><td class="mono">--dsw-alias-label-secondary</td><td><span class="swx"><i style="background:#61666B"></i><span class="mono">#61666B</span></span></td><td><span class="swx"><i style="background:#5C6572"></i><span class="mono old">#5C6572</span></span></td><td><span class="de">4.02</span></td><td class="act">换 · 5.8:1</td></tr>
+        <tr><td class="role">label/l3</td><td class="mono">--dsw-alias-label-tertiary</td><td><span class="swx"><i style="background:#81858C"></i><span class="mono">#81858C</span></span></td><td><span class="swx"><i style="background:#8A929E"></i><span class="mono old">#8A929E</span></span></td><td><span class="de">5.05</span></td><td class="act">换 · 3.7:1<span style="color:#81858C">，仅次要</span></td></tr>
+        <tr><td class="role">border</td><td class="mono">--dsw-alias-border-l2</td><td><span class="swx"><i style="background:#E5E5E5"></i><span class="mono">#E5E5E5</span></span></td><td><span class="swx"><i style="background:#E8EBF0"></i><span class="mono old">#E8EBF0</span></span></td><td><span class="de">2.89</span></td><td class="act">换 · 见下方 ① </td></tr>
+        <tr><td class="role">accent/fill</td><td class="mono">--dsw-alias-link</td><td><span class="swx"><i></i><span class="mono">#4176E6</span></span></td><td><span class="swx"><i style="background:#3B5BDB"></i><span class="mono old">#3B5BDB</span></span></td><td><span class="de big">9.48</span></td><td class="act">换 · 3:1 过、正文不过</td></tr>
+        <tr><td class="role">accent/soft</td><td class="mono">state-business-tertiary</td><td><span class="swx"><i style="background:#E4EDFD"></i><span class="mono">#E4EDFD</span></span></td><td><span class="swx"><i style="background:#EFF2FE"></i><span class="mono old">#EFF2FE</span></span></td><td><span class="de">—</span></td><td class="act">换</td></tr>
+        <tr><td class="role">state/idle</td><td class="mono">--dsw-alias-state-idle-primary</td><td><span class="swx"><i style="background:#D4D4D4"></i><span class="mono">#D4D4D4</span></span></td><td><span class="swx"><i style="background:#C9CED6"></i><span class="mono old">#C9CED6</span></span></td><td><span class="de">—</span></td><td class="act">新增 · 开屏三点</td></tr>
+        <tr><td class="role">state/warn-bg</td><td class="mono">state-warn-tertiary</td><td><span class="swx"><i style="background:#FEF5E7"></i><span class="mono">#FEF5E7</span></span></td><td><span class="swx"><i style="background:#FFF7E8"></i><span class="mono old">#FFF7E8</span></span></td><td><span class="de">1.0</span></td><td class="act">换</td></tr>
+        <tr><td class="role">state/warn-ink</td><td class="mono">—（见 ②）</td><td><span class="swx"><i style="background:#8A5A00"></i><span class="mono">#8A5A00</span></span></td><td><span class="swx"><i style="background:#8A5A00"></i><span class="mono">warn_ink</span></span></td><td><span class="de">0</span></td><td class="act keep">保留 · 5.48:1</td></tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      <b>三处不能机械对齐</b>
+      <ol class="gl">
+        <li><b>分隔线取 <code>border-l2</code> 而不是 <code>l1</code>。</b><code>l1</code> 是 4% 黑，压在白底上等于 <code>#F5F5F5</code>，比现在的外壳分隔线细太多；<code>l2</code>（10%）合成后正好 <code>#E5E5E5</code>，和 <code>#E8EBF0</code> 只差 2.9 ΔE。</li>
+        <li><b>警告文字不能用 <code>state-warn-label</code>。</b>它是 amber-600 <code>#DD8629</code>，压在 <code>#FEF5E7</code> 上只有 <b>2.58:1</b>，小字看不清。保留现有 <code>#8A5A00</code>（5.48:1），上游那个色只适合图标。</li>
+        <li><b><code>#4176E6</code> 不能当正文链接色用。</b>白底上 4.23:1，按钮、图标、≥16px 大字都行，小号正文链接不过 AA。真需要小号蓝链接时另立 <code>accent/text</code> 角色加深，不要复用。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ 03 ============ -->
+  <section>
+    <h2><span class="n">03</span>待你定：主按钮用什么色</h2>
+    <p class="sub">这是唯一会改变「气质」的决定，其余都是数值搬家。页面里的主按钮在浅色下是近黑 <code>#0F1115</code>，蓝只用于链接和选中态。</p>
+    <div class="hr"></div>
+    <div class="ab">
+      <div class="card rec">
+        <span class="badge">已采纳</span>
+        <h3>A · 跟页面一致：近黑</h3>
+        <p>主按钮 <code>#0F1115</code>，hover <code>#43454A</code>。开屏、重连、失败页、引擎面板一路到对话区，主操作是同一个色。</p>
+        <div class="btnrow">
+          <span class="btn dark">重试</span>
+          <span class="btn dark mini">恢复配置</span>
+        </div>
+        <div class="kv">代价：外壳失去那一抹品牌蓝<br>收益：从开屏到对话没有色相跳变</div>
+      </div>
+      <div class="card">
+        <h3>B · 保品牌蓝</h3>
+        <p>主按钮留在蓝，但收成一个值（<code>#4176E6</code>），顺手把面板那个 Tailwind 蓝合并进来。</p>
+        <div class="btnrow">
+          <span class="btn blue2">重试</span>
+          <span class="btn blue mini">恢复配置</span>
+          <span class="btn blue2 mini">面板</span>
+        </div>
+        <div class="kv">代价：页面内黑按钮 + 外壳蓝按钮并存<br>收益：品牌识别更强、蓝更像「可点」</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 ============ -->
+  <section>
+    <h2><span class="n">04</span>四个场景：现在 → 统一后</h2>
+    <p class="sub">差异本来就很细 —— 这正是重点：统一不是为了「好看很多」，而是为了同一块屏幕上不再出现三种黑、五个蓝。左列是今天的样子，右列是统一后的样子（按方案 A 画）。</p>
+    <div class="hr"></div>
+
+    <div class="scenes">
+      <!-- 开屏 -->
+      <div class="scene">
+        <div class="scene-h"><span class="t">开屏下方文字与三点</span><span class="d">Splash</span></div>
+        <div class="pair">
+          <div class="pane now">
+            <span class="lb">现在</span>
+            <div class="mock sp now">
+              <div class="fish"><svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M23.748 4.651c-.254-.124-.364.113-.512.233-.051.04-.094.09-.137.137-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.155-.708-.311-.955-.65-.172-.24-.219-.509-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.094.172.187.129.323-.082.28-.18.553-.266.833-.055.179-.137.218-.328.14a5.5 5.5 0 0 1-1.737-1.179c-.857-.828-1.631-1.743-2.597-2.46a12 12 0 0 0-.689-.47c-.985-.957.13-1.743.387-1.836.27-.098.094-.433-.778-.428-.872.003-1.67.295-2.687.685a3 3 0 0 1-.465.136 9.6 9.6 0 0 0-2.883-.101c-1.885.21-3.39 1.1-4.497 2.622C.082 8.776-.231 10.854.152 13.02c.403 2.284 1.568 4.175 3.36 5.653 1.857 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.132-.284 4.994-1.86.47.234.962.328 1.78.398.629.058 1.235-.031 1.705-.129.735-.155.684-.836.418-.961-2.155-1.004-1.682-.595-2.112-.926 1.095-1.295 2.768-3.598 3.284-6.733.05-.346.115-.834.108-1.114-.004-.171.035-.238.23-.257a4.2 4.2 0 0 0 1.545-.475c1.397-.763 1.96-2.016 2.093-3.517.02-.23-.004-.467-.247-.588M11.58 18.168c-2.088-1.642-3.101-2.183-3.52-2.16-.39.024-.32.472-.234.763.09.288.207.487.371.74.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.168-1.361-.801-2.5-1.86-3.301-3.306-.775-1.393-1.225-2.888-1.299-4.482-.02-.385.094-.522.477-.592a4.7 4.7 0 0 1 1.53-.038c2.131.311 3.946 1.264 5.467 2.774.868.86 1.525 1.887 2.202 2.89.72 1.066 1.494 2.082 2.48 2.915.348.291.626.513.892.677-.802.09-2.14.109-3.055-.615z"/></svg></div>
+              <div class="ttl">DeepSeek Harness</div>
+              <div class="stt">正在启动…</div>
+              <div class="dots"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+          <div class="pane after">
+            <span class="lb">统一后</span>
+            <div class="mock sp after">
+              <div class="fish"><svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M23.748 4.651c-.254-.124-.364.113-.512.233-.051.04-.094.09-.137.137-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.155-.708-.311-.955-.65-.172-.24-.219-.509-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.094.172.187.129.323-.082.28-.18.553-.266.833-.055.179-.137.218-.328.14a5.5 5.5 0 0 1-1.737-1.179c-.857-.828-1.631-1.743-2.597-2.46a12 12 0 0 0-.689-.47c-.985-.957.13-1.743.387-1.836.27-.098.094-.433-.778-.428-.872.003-1.67.295-2.687.685a3 3 0 0 1-.465.136 9.6 9.6 0 0 0-2.883-.101c-1.885.21-3.39 1.1-4.497 2.622C.082 8.776-.231 10.854.152 13.02c.403 2.284 1.568 4.175 3.36 5.653 1.857 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.132-.284 4.994-1.86.47.234.962.328 1.78.398.629.058 1.235-.031 1.705-.129.735-.155.684-.836.418-.961-2.155-1.004-1.682-.595-2.112-.926 1.095-1.295 2.768-3.598 3.284-6.733.05-.346.115-.834.108-1.114-.004-.171.035-.238.23-.257a4.2 4.2 0 0 0 1.545-.475c1.397-.763 1.96-2.016 2.093-3.517.02-.23-.004-.467-.247-.588M11.58 18.168c-2.088-1.642-3.101-2.183-3.52-2.16-.39.024-.32.472-.234.763.09.288.207.487.371.74.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.168-1.361-.801-2.5-1.86-3.301-3.306-.775-1.393-1.225-2.888-1.299-4.482-.02-.385.094-.522.477-.592a4.7 4.7 0 0 1 1.53-.038c2.131.311 3.946 1.264 5.467 2.774.868.86 1.525 1.887 2.202 2.89.72 1.066 1.494 2.082 2.48 2.915.348.291.626.513.892.677-.802.09-2.14.109-3.055-.615z"/></svg></div>
+              <div class="ttl">DeepSeek Harness</div>
+              <div class="stt">正在启动…</div>
+              <div class="dots"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="diff">状态字 <b>#6B7280→#61666B</b> · 三点 <b>#C9CED6→#D4D4D4</b></div>
+      </div>
+
+      <!-- 重连 -->
+      <div class="scene">
+        <div class="scene-h"><span class="t">重连遮罩</span><span class="d">Reconnect</span></div>
+        <div class="pair">
+          <div class="pane now">
+            <span class="lb">现在</span>
+            <div class="mock"><div class="rc now">
+              <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle class="track" cx="10" cy="10" r="7.4" fill="none" stroke-width="2.2"/><path d="M10 2.6A7.4 7.4 0 0 1 17.4 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <div class="ttl">正在恢复连接</div>
+              <div class="msg">引擎还在启动，完成后将自动恢复</div>
+              <div class="bar"><s></s></div>
+              <div class="hint">完成后将自动恢复，无需操作</div>
+            </div></div>
+          </div>
+          <div class="pane after">
+            <span class="lb">统一后</span>
+            <div class="mock"><div class="rc after">
+              <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle class="track" cx="10" cy="10" r="7.4" fill="none" stroke-width="2.2"/><path d="M10 2.6A7.4 7.4 0 0 1 17.4 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <div class="ttl">正在恢复连接</div>
+              <div class="msg">引擎还在启动，完成后将自动恢复</div>
+              <div class="bar"><s></s></div>
+              <div class="hint">完成后将自动恢复，无需操作</div>
+            </div></div>
+          </div>
+        </div>
+        <div class="diff">底 <b>#F7F8FA→#F9FAFB</b> · 轨道 <b>#E3E8F0→#E5E5E5</b> · 流光 <b>#3B5BDB→#4176E6</b> · 提示 <b>#8A929E→#81858C</b></div>
+      </div>
+
+      <!-- 安全横幅 -->
+      <div class="scene">
+        <div class="scene-h"><span class="t">安全模式横幅</span><span class="d">SafeBar</span></div>
+        <div class="pair">
+          <div class="pane now">
+            <span class="lb">现在</span>
+            <div class="mock"><div class="sb now">
+              <div class="sbar">
+                <span class="txt">安全模式 · 已使用最小配置启动</span>
+                <span class="go">恢复配置</span>
+                <span class="x">✕</span>
+              </div>
+            </div></div>
+          </div>
+          <div class="pane after">
+            <span class="lb">统一后</span>
+            <div class="mock"><div class="sb after">
+              <div class="sbar">
+                <span class="txt">安全模式 · 已使用最小配置启动</span>
+                <span class="go">恢复配置</span>
+                <span class="x">✕</span>
+              </div>
+            </div></div>
+          </div>
+        </div>
+        <div class="diff">底 <b>#FFF7E8→#FEF5E7</b> · 关闭 <b>#B08A50→#81858C</b>（去掉那个琥珀灰）· 文字与动作不动（对比度已达标）</div>
+      </div>
+
+      <!-- 引擎面板 -->
+      <div class="scene">
+        <div class="scene-h"><span class="t">引擎面板</span><span class="d">EnginePanel</span></div>
+        <div class="pair">
+          <div class="pane now">
+            <span class="lb">现在</span>
+            <div class="mock"><div class="ep now">
+              <div class="epc">
+                <div class="hd"><span class="ico">⚙</span>引擎</div>
+                <div class="tabs"><span class="on">状态</span><span>日志</span><span>版本</span></div>
+                <div class="pbtn">重启引擎</div>
+                <div class="lnk">查看启动日志</div>
+              </div>
+            </div></div>
+          </div>
+          <div class="pane after">
+            <span class="lb">统一后</span>
+            <div class="mock"><div class="ep after">
+              <div class="epc">
+                <div class="hd"><span class="ico">⚙</span>引擎</div>
+                <div class="tabs"><span class="on">状态</span><span>日志</span><span>版本</span></div>
+                <div class="pbtn">重启引擎</div>
+                <div class="lnk">查看启动日志</div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+        <div class="diff">主按钮 <b>渐变蓝→#0F1115</b> · 图标渐变 <b>#3B82F6/#6366F1→单色 #4176E6</b> · tab 文字 <b>#0F172A→#0F1115</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 ============ -->
+  <section>
+    <h2><span class="n">05</span>实施清单</h2>
+    <p class="sub">纯样式改动，不动逻辑。下面 1–6 项已按 A 案改完（aapt2 + javac 编译通过），第 7 项是可选的页面覆盖；APK 还没有重新打包。</p>
+    <div class="hr"></div>
+    <table class="plan">
+      <thead><tr><th style="width:230px">文件</th><th>改什么</th><th>量</th></tr></thead>
+      <tbody>
+        <tr><td>res/values/colors.xml</td><td>扩成角色表，每行注释上游锚点；补 <code>surface</code>、<code>state_idle</code> 与三个 accent 透明度派生值</td><td>13 → 17 行</td></tr>
+        <tr><td>MainActivity.java</td><td>13 处硬编码换成 <code>getColor(R.color.*)</code>：11 处 <code>0xFF…</code> + 两处 WebView 底色 <code>#0f1115</code></td><td>13 处</td></tr>
+        <tr><td>Splash.java / splash.xml</td><td>状态字、三点、标题、柔光蓝收进资源</td><td>6 处</td></tr>
+        <tr><td>splash_bg / splash_glow</td><td>渐变端点改引用；柔光 <code>#3B6AF2</code> → <code>accent</code></td><td>5 个值</td></tr>
+        <tr><td>js/panel.js</td><td>整段 CSS 改读 <code>--dsw-alias-*</code>，兜底值即浅色实际值；主按钮改 <code>brand/fill</code>；顺手修掉上游不存在的 <code>--dsw-alias-border-1</code></td><td>~40 个值</td></tr>
+        <tr><td>js/chip.js</td><td>胶囊三态色对齐（蓝 / 绿 / 琥珀）</td><td>~12 个值</td></tr>
+        <tr><td>profile（可选）</td><td><code>overrideTokens</code> 把 <code>--dsw-alias-*</code> 钉到同值，必须 <code>{light, dark}</code> 成对</td><td>12 × 2</td></tr>
+      </tbody>
+    </table>
+    <div class="note">
+      <b>两条以后别再散掉的规矩</b>
+      <ol>
+        <li>颜色只从角色表取。任何 PR 里出现裸 hex（<code>0xFF……</code>、<code>#……</code>）直接退。</li>
+        <li>深色不是「以后再说」：上游 <code>overrideTokens</code> 强制 light/dark 成对，角色表现在就留一列 dark（这次先不填，但列要在）。</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>
+    色差为 CIE ΔE2000（sRGB → Lab，D65）。近黑与近白区域该数值会被放大：<code>#0F172A</code> vs <code>#0F1115</code> 算出 9.1，实际观感只是"微微发蓝"。<br>
+    对比度按 WCAG 2.1 计算；<code>3:1</code> 是图形控件门槛，<code>4.5:1</code> 是正文门槛。上游取值来源 <code>dsh-client-ui-theme/src/styles/design-platform.css</code>。
+  </footer>
+</div>
+</body>
+</html>

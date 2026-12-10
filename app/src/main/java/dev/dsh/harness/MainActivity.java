@@ -2,7 +2,6 @@ package dev.dsh.harness;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -189,7 +188,7 @@ public class MainActivity extends Activity {
         // WebChromeClient.onCreateWindow 根本不会被调用（登录就是这个流程，表现为点完没反应/黑屏）。
         s.setSupportMultipleWindows(true);
         s.setJavaScriptCanOpenWindowsAutomatically(true);
-        web.setBackgroundColor(Color.parseColor("#0f1115"));
+        web.setBackgroundColor(getColor(R.color.window_bg));
         web.addJavascriptInterface(new Bridge(), "DSHBridge");
         web.addJavascriptInterface(new ShellBridge(), "DSHShell");
         wireBrowser(root);
@@ -653,7 +652,7 @@ public class MainActivity extends Activity {
     private void showReconnect(String msg) {
         if (reconnect == null) {
             FrameLayout root = new FrameLayout(this);
-            root.setBackgroundColor(0xFFF7F8FA);
+            root.setBackgroundColor(getColor(R.color.page_bg));
 
             android.widget.LinearLayout col = new android.widget.LinearLayout(this);
             col.setOrientation(android.widget.LinearLayout.VERTICAL);
@@ -667,7 +666,7 @@ public class MainActivity extends Activity {
             android.view.View halo = new android.view.View(this);
             android.graphics.drawable.GradientDrawable hg = new android.graphics.drawable.GradientDrawable(
                     android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                    new int[]{0x243B5BDB, 0x00000000});
+                    new int[]{0x24000000 | (getColor(R.color.accent) & 0xFFFFFF), 0x00000000});
             hg.setGradientType(android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT);
             hg.setGradientRadius(px(72));
             hg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
@@ -676,7 +675,7 @@ public class MainActivity extends Activity {
 
             android.widget.ImageView icon = new android.widget.ImageView(this);
             icon.setImageResource(R.drawable.ic_fish);
-            icon.setColorFilter(0xFF14171C);
+            icon.setColorFilter(getColor(R.color.ink));
             stage.addView(icon, new android.widget.FrameLayout.LayoutParams(px(52), px(52), Gravity.CENTER));
             col.addView(stage, new android.widget.LinearLayout.LayoutParams(px(110), px(110)));
             android.animation.ObjectAnimator breathe = android.animation.ObjectAnimator.ofFloat(icon, "alpha", 1f, 0.5f);
@@ -687,7 +686,7 @@ public class MainActivity extends Activity {
 
             android.widget.TextView title = new android.widget.TextView(this);
             title.setText("正在重启引擎");
-            title.setTextColor(0xFF14171C);
+            title.setTextColor(getColor(R.color.ink));
             title.setTextSize(18f);
             title.setLetterSpacing(0.01f);
             title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
@@ -696,7 +695,7 @@ public class MainActivity extends Activity {
             col.addView(title, tp);
 
             reconnectMsg = new android.widget.TextView(this);
-            reconnectMsg.setTextColor(0xFF5C6572);
+            reconnectMsg.setTextColor(getColor(R.color.ink_2));
             reconnectMsg.setTextSize(13.5f);
             reconnectMsg.setGravity(Gravity.CENTER);
             reconnectMsg.setMaxWidth(px(260));
@@ -713,7 +712,7 @@ public class MainActivity extends Activity {
 
             android.widget.TextView hint = new android.widget.TextView(this);
             hint.setText("完成后将自动恢复，无需操作");
-            hint.setTextColor(0xFF8A929E);
+            hint.setTextColor(getColor(R.color.ink_3));
             hint.setTextSize(12.5f);
             hint.setLetterSpacing(0.02f);
             android.widget.LinearLayout.LayoutParams hp = new android.widget.LinearLayout.LayoutParams(-2, -2);
@@ -743,6 +742,9 @@ public class MainActivity extends Activity {
         private int stroke = 3;
         private float t;
         private final android.animation.ValueAnimator anim;
+        // 颜色在 attach 时解析一次：onDraw 每帧跑，不能每帧读 Resources
+        private int trackArgb = 0xFFE5E5E5;
+        private int accentArgb = 0xFF4176E6;
 
         ShimmerBar(android.content.Context c) {
             super(c);
@@ -758,6 +760,8 @@ public class MainActivity extends Activity {
 
         @Override protected void onAttachedToWindow() {
             super.onAttachedToWindow();
+            trackArgb = getContext().getColor(R.color.hairline);
+            accentArgb = getContext().getColor(R.color.accent);
             if (!anim.isStarted()) anim.start();
         }
 
@@ -771,7 +775,7 @@ public class MainActivity extends Activity {
             if (w <= 0 || h <= 0) return;
             float r = h / 2f;
             rect.set(0, 0, w, h);
-            paint.setColor(0xFFE3E8F0);
+            paint.setColor(trackArgb);
             c.drawRoundRect(rect, r, r, paint);
 
             float band = w * 0.42f;
@@ -779,7 +783,7 @@ public class MainActivity extends Activity {
             float l = Math.max(0, x), rr = Math.min(w, x + band);
             if (rr - l < 2) return;
             paint.setShader(new android.graphics.LinearGradient(l, 0, rr, 0,
-                    new int[]{0x003B5BDB, 0xFF3B5BDB, 0x003B5BDB},
+                    new int[]{accentArgb & 0xFFFFFF, 0xFF000000 | (accentArgb & 0xFFFFFF), accentArgb & 0xFFFFFF},
                     new float[]{0f, 0.5f, 1f}, android.graphics.Shader.TileMode.CLAMP));
             rect.set(l, 0, rr, h);
             c.drawRoundRect(rect, r, r, paint);
@@ -807,7 +811,7 @@ public class MainActivity extends Activity {
             bar.setOrientation(android.widget.LinearLayout.HORIZONTAL);
             bar.setGravity(Gravity.CENTER_VERTICAL);
             android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-            bg.setColor(0xFFFFF7E8);
+            bg.setColor(getColor(R.color.warn_bg));
             bg.setCornerRadius(px(14));
             bar.setBackground(bg);
             bar.setPadding(px(14), px(10), px(8), px(10));
@@ -815,14 +819,14 @@ public class MainActivity extends Activity {
 
             TextView t = new TextView(this);
             t.setText("安全模式 · 已使用最小配置启动");
-            t.setTextColor(0xFF8A5A00);
+            t.setTextColor(getColor(R.color.warn_ink));
             t.setTextSize(12.5f);
             t.setSingleLine(true);
             bar.addView(t, new android.widget.LinearLayout.LayoutParams(0, -2, 1f));
 
             TextView go = new TextView(this);
             go.setText("恢复配置");
-            go.setTextColor(0xFFB45309);
+            go.setTextColor(getColor(R.color.warn_strong));
             go.setTextSize(12.5f);
             go.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
             go.setPadding(px(10), 0, px(6), 0);
@@ -831,7 +835,7 @@ public class MainActivity extends Activity {
 
             TextView x = new TextView(this);
             x.setText("✕");
-            x.setTextColor(0xFFB08A50);
+            x.setTextColor(getColor(R.color.ink_3));
             x.setTextSize(12f);
             x.setPadding(px(10), 0, px(4), 0);
             x.setOnClickListener(v -> bar.setVisibility(android.view.View.GONE));
@@ -1207,7 +1211,7 @@ public class MainActivity extends Activity {
                 ps.setSupportZoom(false);
                 ps.setSupportMultipleWindows(true);
                 ps.setJavaScriptCanOpenWindowsAutomatically(true);
-                w.setBackgroundColor(Color.parseColor("#0f1115"));
+                w.setBackgroundColor(getColor(R.color.window_bg));
                 w.setWebViewClient(new WebViewClient() {
                     @Override
                     public boolean shouldOverrideUrlLoading(WebView v, android.webkit.WebResourceRequest req) {

@@ -59,7 +59,7 @@
             android:layout_marginTop="4dp"
             android:letterSpacing="0.01"
             android:text="DeepSeek Harness"
-            android:textColor="#FF14171C"
+            android:textColor="@color/ink"
             android:textSize="21sp"
             android:textStyle="bold" />
 
@@ -73,7 +73,7 @@
             android:paddingLeft="24dp"
             android:paddingRight="24dp"
             android:text="正在启动…"
-            android:textColor="#FF6B7280"
+            android:textColor="@color/ink_2"
             android:textSize="13sp" />
 
         <LinearLayout

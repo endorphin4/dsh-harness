@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 鱼标背后的柔光：极淡的蓝，向外快速衰减到全透明。白底上只做"有呼吸"的暗示 -->
+<!-- 鱼标背后的柔光：accent 的 20% 透明度，向外衰减到全透明。
+     以前写字面 #333B6AF2（外壳自己的蓝），现在跟着 accent 走 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <gradient
         android:type="radial"
         android:gradientRadius="100dp"
-        android:startColor="#333B6AF2"
-        android:centerColor="#14000000"
-        android:endColor="#00000000" />
+        android:startColor="@color/accent_glow"
+        android:centerColor="@android:color/transparent"
+        android:endColor="@android:color/transparent" />
 </shape>
