@@ -2815,6 +2815,7 @@ public class MainActivity extends Activity {
             }
         } catch (Throwable ignored) { }
         return html
+                .replace("__WARM__", Engine.isUp() ? "1" : "0")
                 .replace("__ENGINE__", eng)
                 .replace("__ARCH__", arch)
                 .replace("__PORT__", String.valueOf(Engine.port()))

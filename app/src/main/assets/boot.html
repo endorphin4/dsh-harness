@@ -156,6 +156,7 @@ var box=document.getElementById('lines');
 var t0=performance.now();
 
 
+var WARM = ('__WARM__' === '1');
 var engineGot=false, pageReady=false, typedDone=false, ended=false;
 (function fill(){
   var b=document.getElementById('s-port');
@@ -188,7 +189,8 @@ function appendInto(c, text, speed, cb){
   })();
 }
 function typeInto(c, text, speed, cb){
-  var j=0, cur=cursor(), step=Math.max(24, speed*2), chunk=speed<=8?2:1;
+  if(WARM) speed=Math.max(2, Math.round(speed/3));
+  var j=0, cur=cursor(), step=Math.max(12, speed*2), chunk=speed<=8?2:1;
   c.textContent=''; c.appendChild(cur);
   (function tick(){
     j=Math.min(text.length, j+chunk);
@@ -217,7 +219,7 @@ function runL1(i){
 }
 
 function engineLine(){
-  setTimeout(function(){ if(!engineGot) release(); }, 9000);
+  setTimeout(function(){ if(!engineGot) release(); }, WARM?1500:9000);
   setStep('engine','act'); progWait(true); prog(42);
   var el=mk('04'), c=el.querySelector('.c'); el.classList.add('on');
   c.textContent='  engine '; c.appendChild(cursor());
