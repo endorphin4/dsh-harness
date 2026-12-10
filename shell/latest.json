@@ -1,13 +1,13 @@
 {
- "version": "1.0.16",
- "code": 1016,
- "apkName": "dsh-harness-1.0.16-arm64.apk",
+ "version": "1.0.17",
+ "code": 1017,
+ "apkName": "dsh-harness-1.0.17-arm64.apk",
  "size": 254866716,
- "sha256": "90cf80c00efcaf42caeab941838043b03f94ef1093d44d79e6b237ee189c9c1c",
- "publishedAt": "2026-12-10T21:25:33+0800",
+ "sha256": "2ed241563bf7fc3d481955082059a5407ee933707aad81cee561d82ce7c5ab98",
+ "publishedAt": "2026-12-10T21:37:29+0800",
  "prerelease": false,
- "pageUrl": "https://github.com/endorphin4/dsh-harness/releases/tag/v1.0.16",
- "notes": "DSH Harness 1.0.16",
- "apkUrl": "https://github.com/endorphin4/dsh-harness/releases/download/v1.0.16/dsh-harness-1.0.16-arm64.apk",
- "sha256Url": "https://github.com/endorphin4/dsh-harness/releases/download/v1.0.16/dsh-harness-1.0.16-arm64.apk.sha256"
+ "pageUrl": "https://github.com/endorphin4/dsh-harness/releases/tag/v1.0.17",
+ "notes": "DSH Harness 1.0.17",
+ "apkUrl": "https://github.com/endorphin4/dsh-harness/releases/download/v1.0.17/dsh-harness-1.0.17-arm64.apk",
+ "sha256Url": "https://github.com/endorphin4/dsh-harness/releases/download/v1.0.17/dsh-harness-1.0.17-arm64.apk.sha256"
 }

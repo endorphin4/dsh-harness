@@ -216,7 +216,11 @@ public class EngineService extends Service {
 
     @Override
     public void onTaskRemoved(Intent rootIntent) {
-        Life.note(this, "EngineService.onTaskRemoved");
+        // 用户从最近任务里划掉 = 不打算再用了。继续留着引擎只会白占内存和电，
+        // 所以这里主动收尾：停引擎、撤通知、结束服务。
+        Life.note(this, "任务被移除，停止引擎并退出服务");
+        try { Engine.stop(); } catch (Throwable e) { Life.note(this, "停止引擎失败：" + e); }
+        try { stopForeground(true); stopSelf(); } catch (Throwable ignored) { }
         super.onTaskRemoved(rootIntent);
     }
 
