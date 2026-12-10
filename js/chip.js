@@ -91,9 +91,11 @@
       '#dshb-engine .s{font-weight:600;color:#8A5A00;font-size:10px;'+
       'padding:0 5px;border-radius:99px;background:var(--dsw-alias-state-warn-tertiary,#FEF5E7);display:none}'+
       '#dshb-engine[data-s=update] .s{display:inline-block}'+
+      '#dshb-engine[data-hold] .d{background:var(--dsw-alias-label-tertiary,#81858C);box-shadow:0 0 0 4px rgba(129,133,140,.20)}'+
       '@keyframes dshbChipPulse{0%,100%{opacity:1}50%{opacity:.45}}';
     document.head.appendChild(st);
   }
+  var suppressClick=false;
   injectCss();
   var el=document.getElementById('dshb-engine');
   if(!el){
@@ -109,24 +111,43 @@
     try{
       new MutationObserver(function(){place(el);}).observe(document.body,{childList:true,subtree:true});
     }catch(e){}
-  var drag=null;
+  var drag=null,holdT=null,held=false;
+  function holdCancel(){
+    if(holdT){clearTimeout(holdT);holdT=null;}
+    try{el.removeAttribute('data-hold');}catch(_){}
+  }
+  // 长按胶囊 = 重新加载页面。
+  // 为什么放在页面里而不是外壳：这是 web 端的一次 location.reload()，不碰引擎进程，
+  // WebView 的 onPageFinished 会照常再走一遍（开屏交接、自检、自报都在那条路上）。
+  function holdFire(){
+    holdT=null;
+    if(document.visibilityState==='hidden')return;
+    held=true;suppressClick=true;
+    try{el.setAttribute('data-hold','1');}catch(_){}
+    if(tv)tv.textContent='刷新中…';
+    try{if(window.__dshbChipSet)window.__dshbChipSet('busy');}catch(_){}
+    setTimeout(function(){try{location.reload();}catch(_){}},180);
+  }
   el.addEventListener('pointerdown',function(e){
     try{e.preventDefault();}catch(_){}
     var r=el.getBoundingClientRect();
     drag={x:e.clientX,y:e.clientY,l:r.left,b:window.innerHeight-r.bottom,moved:false};
     try{el.setPointerCapture&&el.setPointerCapture(e.pointerId);}catch(_){}
     el.style.transition='none';
+    holdCancel();
+    holdT=setTimeout(holdFire,650);
   },true);
   el.addEventListener('pointermove',function(e){
     if(!drag)return;
     var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-    if(!drag.moved&&(Math.abs(dx)+Math.abs(dy))>6)drag.moved=true;
+    if(!drag.moved&&(Math.abs(dx)+Math.abs(dy))>6){drag.moved=true;holdCancel();}
     if(!drag.moved)return;
     var l=Math.max(4,Math.min(window.innerWidth-56,drag.l+dx));
     var b=Math.max(4,Math.min(window.innerHeight-30,drag.b-dy));
     applyPos(el,l,b);
   },true);
   el.addEventListener('pointerup',function(e){
+    holdCancel();
     if(!drag)return;
     var d=drag;drag=null;
     el.style.transition='';
@@ -137,8 +158,11 @@
       setTimeout(function(){el.removeAttribute('data-dragged');},300);
     }
   },true);
+  el.addEventListener('pointercancel',function(){holdCancel();drag=null;},true);
   el.addEventListener('click',function(e){
     try{e.preventDefault();e.stopPropagation();}catch(_){}
+    if(suppressClick){suppressClick=false;return;}
+    if(held){held=false;return;}
     if(el.getAttribute('data-dragged')==='1')return;
     try{window.__dshbEPOpen&&window.__dshbEPOpen();}catch(_){}
   },true);

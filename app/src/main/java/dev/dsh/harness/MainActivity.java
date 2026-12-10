@@ -2293,9 +2293,12 @@ public class MainActivity extends Activity {
                             final int fw = sw, fh = sh;
                             final String name = "shot-" + tag + "-" + stamp() + ".png";
                             new Thread(() -> {
+                                // 先落一份到 files/shots/：8099 没开的时候（更新、重启都会把它带走）
+                                // 也能直接看到画面，不用为了截一张图去退 App。
+                                String kept = saveShot(name, png);
                                 boolean ok = Diag.uploadBytes(name, png);
                                 Life.note(MainActivity.this, "自报截图 " + fw + "x" + fh + " " + (png.length / 1024)
-                                        + " KB，上传=" + (ok ? "成功" : "失败"));
+                                        + " KB，上传=" + (ok ? "成功" : "失败") + "，" + kept);
                             }, "selfreport-shot").start();
                         } catch (Throwable e) {
                             Life.note(MainActivity.this, "自报截图编码失败：" + e);
@@ -2303,6 +2306,33 @@ public class MainActivity extends Activity {
                     }, new android.os.Handler(getMainLooper()));
         } catch (Throwable e) {
             Life.note(this, "自报截图异常：" + e);
+        }
+    }
+
+    /** 截图落盘到 files/shots/，只留最近 8 张。返回一句写进 life.log 的结果。 */
+    private String saveShot(String name, byte[] png) {
+        try {
+            java.io.File dir = new java.io.File(getFilesDir(), "shots");
+            //noinspection ResultOfMethodCallIgnored
+            dir.mkdirs();
+            java.io.File f = new java.io.File(dir, name);
+            java.io.FileOutputStream fos = new java.io.FileOutputStream(f);
+            try {
+                fos.write(png);
+            } finally {
+                fos.close();
+            }
+            java.io.File[] all = dir.listFiles();
+            if (all != null && all.length > 8) {
+                java.util.Arrays.sort(all, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
+                for (int i = 0; i < all.length - 8; i++) {
+                    //noinspection ResultOfMethodCallIgnored
+                    all[i].delete();
+                }
+            }
+            return "已存 shots/" + name;
+        } catch (Throwable e) {
+            return "落盘失败：" + e;
         }
     }
 
